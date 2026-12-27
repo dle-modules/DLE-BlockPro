@@ -254,16 +254,22 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
   }
   const counters = new Map();
   const tokens = new Set();
-  const search=get('search');
-  const views={all:'Все параметры',modified:'Изменённые'};
-  for(const [id,title] of Object.entries(views)){
-    const link=node(get('menu'),'a',title);
-    link.href='#'+prefix+id;link.dataset.section=id;
-    if(id==='modified') node(link,'span').className='bp-count bp-changed';
+  const search = get('search');
+  const views = { all: 'Все параметры', modified: 'Изменённые' };
+  for (const [id, title] of Object.entries(views)) {
+    const link = node(get('menu'), 'a', title);
+    link.href = '#' + prefix + id;
+    link.dataset.section = id;
+    if (id === 'modified') node(link, 'span').className = 'bp-count bp-changed';
   }
-  const empty=node(get('fields'),'p');empty.hidden=true;
-  const jump=(parent,text,fn)=>{
-    const btn=node(parent,'button',text);btn.type='button';btn.className='btn';btn.onclick=fn;return btn;
+  const empty = node(get('fields'), 'p');
+  empty.hidden = true;
+  const jump = (parent, text, fn) => {
+    const btn = node(parent, 'button', text);
+    btn.type = 'button';
+    btn.className = 'btn';
+    btn.onclick = fn;
+    return btn;
   };
   for (const [id, [title, keys]] of Object.entries(groups)) {
     const link = node(get('menu'), 'a');
@@ -278,8 +284,8 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     box.id = prefix + id;
     box.dataset.group = id;
     node(node(box, 'div'), 'h2', title).parentNode.className = 'panel__h';
-    const reset=jump(box.firstChild,'Сбросить раздел',()=>resetKeys(id));
-    reset.dataset.resetGroup=id;
+    const reset = jump(box.firstChild, 'Сбросить раздел', () => resetKeys(id));
+    reset.dataset.resetGroup = id;
     const grid = node(box, 'div');
     grid.className = 'srows';
     if (id === 'cache' && typeof cfg.smartCache === 'boolean') {
@@ -303,12 +309,17 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
           ? 'Для всех блоков сайта. Сохранение очистит кеш ID BlockPro. В строку подключения не входит.'
           : 'Действует штатная очистка DLE. Проверьте установку XML-плагина.',
       );
-      const save = node(field,'button','Сохранить и очистить кеш ID');
-      save.type='button'; save.className='btn btn--primary';save.disabled=true;
-      const description=hint.textContent;
-      owner.listen(toggle,'change',()=>{save.disabled=toggle.checked===cfg.smartCache;hint.textContent=description;});
-      owner.listen(save,'click',async()=>{
-        save.disabled=true;
+      const save = node(field, 'button', 'Сохранить и очистить кеш ID');
+      save.type = 'button';
+      save.className = 'btn btn--primary';
+      save.disabled = true;
+      const description = hint.textContent;
+      owner.listen(toggle, 'change', () => {
+        save.disabled = toggle.checked === cfg.smartCache;
+        hint.textContent = description;
+      });
+      owner.listen(save, 'click', async () => {
+        save.disabled = true;
         const enabled = toggle.checked;
         toggle.disabled = true;
         try {
@@ -322,7 +333,8 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
           });
           if (result?.status !== 'success' || result.payload.smart !== enabled)
             throw Error(result?.payload?.message || 'Не удалось сохранить режим');
-          cfg.smartCache=enabled; hint.textContent = 'Режим сохранён для всех блоков сайта. Кеш ID BlockPro очищен.';
+          cfg.smartCache = enabled;
+          hint.textContent = 'Режим сохранён для всех блоков сайта. Кеш ID BlockPro очищен.';
           get('result').hidden = true;
         } catch (error) {
           toggle.checked = !enabled;
@@ -339,9 +351,10 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       desc.className = 'srow__t';
       const titleLabel = node(desc, 'label', labels[k] + ' (' + k + ')');
       titleLabel.htmlFor = prefix + k;
-      row.dataset.param=k;
-      const revert=jump(desc,'↶',()=>resetKeys(id,k));
-      revert.dataset.revert=k;revert.setAttribute('aria-label','Сбросить '+labels[k]);
+      row.dataset.param = k;
+      const revert = jump(desc, '↶', () => resetKeys(id, k));
+      revert.dataset.revert = k;
+      revert.setAttribute('aria-label', 'Сбросить ' + labels[k]);
       const hint = node(desc, 'small', (hints[k] || 'Исключаемые значения через запятую.') + ' ');
       hint.id = prefix + k + '-hint';
 
@@ -431,6 +444,39 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     const label = node(get('context'), 'label', (k === 'ids' ? 'ID новости' : labels[k]) + ' (' + k + ')');
     context.set(k, node(label, 'input'));
   }
+  // Keep the original controls and their DLE bindings when switching views.
+  for (const [first, second] of [
+    ['limit', 'offset'],
+    ['sort', 'order'],
+    ['days', 'dayCount'],
+    ['from', 'to'],
+  ]) {
+    const left = fields.get(first).closest('.srow'),
+      right = fields.get(second).closest('.srow');
+    const pair = document.createElement('div');
+    pair.className = 'bp-pair';
+    left.before(pair);
+    pair.append(left, right);
+  }
+  for (const [k, text] of Object.entries({
+    sort: 'Для цены и года выбирайте числовое допполе, для фамилии — текстовое. Пустые значения можно исключить условием «Заполнено».',
+    days: 'Для семи календарных дней до последней недели задайте 14 и 7. В режиме афиши отсчёт идёт вперёд.',
+    ids: 'Чтобы сохранить последовательность 42, 7, 18, выберите сортировку «Порядок ID».',
+    ttl: 'Для проверки без кеша введите 0. Для обновления каждые пять минут укажите 300.',
+  })) {
+    const help = node(fields.get(k).closest('.srow').querySelector('.srow__t'), 'details');
+    node(help, 'summary', 'Пример использования');
+    node(help, 'p', text);
+  }
+  const goDates = jump(
+    fields.get('future').closest('.srow').querySelector('.srow__t'),
+    'Настроить период →',
+    () => show('params', 'dates', 'push'),
+  );
+  const calendar = get('day-example').cloneNode(true);
+  calendar.removeAttribute('data-day-example');
+  calendar.dataset.calendar = '';
+  fields.get('days').closest('.srow').querySelector('.srow__t').append(calendar);
   const filters = node(root.querySelector('[data-group=filters]'), 'div');
   filters.className = 'bp-pad';
   node(
@@ -440,6 +486,17 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
   );
   if (!cfg.xfields.length) node(filters, 'p', 'Для условий по допполям сначала создайте их в DLE.');
   const rows = node(filters, 'div');
+  const conditionGroups = new Map();
+  for (const [value, title] of [
+    ['where[]', 'Все условия должны выполняться'],
+    ['any[]', 'Достаточно одного совпадения'],
+  ]) {
+    const block = node(rows, 'section');
+    block.hidden = true;
+    node(block, 'h3', title);
+    conditionGroups.set(value, block);
+  }
+  const conditionsList = () => Array.from(rows.querySelectorAll('.bp-condition'));
   const buttons = node(filters, 'div');
   buttons.className = 'bp-actions';
   const add = node(buttons, 'button', 'Добавить условие');
@@ -484,24 +541,40 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     });
   }
   function condition(group = 'where[]', name = '', op = 'exist', value = '') {
-    const row = node(rows, 'div');
+    const row = node(conditionGroups.get(group), 'div');
     row.className = 'bp-condition bp-modified';
     const mode = select(row, ['where[]', 'any[]']);
     mode.options[0].text = 'Все условия';
     mode.options[1].text = 'Хотя бы одно';
     mode.value = group;
+    mode.addEventListener('change', () => conditionGroups.get(mode.value).append(row));
     const key = name.startsWith('xf:')
       ? fieldSelect(row, cfg.xfields, 'xf:')
       : fieldSelect(
           row,
           Object.entries(filterLabels).map(([name, label]) => ({ name, label })),
         );
-    if(!name||name==='xf:'){key.add(new Option('Выберите поле',''),0);key.value='';row.dataset.draft=name;}
-    else choose(key,name);
+    if (!name || name === 'xf:') {
+      key.add(new Option('Выберите поле', ''), 0);
+      key.value = '';
+      row.dataset.draft = name;
+    } else choose(key, name);
     const test = select(row, ops);
     test.value = op;
     const arg = node(row, 'input');
     arg.placeholder = 'Значение';
+    const choices = node(row, 'datalist');
+    choices.id = prefix + 'arg' + Math.random().toString(36).slice(2);
+    arg.setAttribute('list', choices.id);
+    function adapt() {
+      const numeric = cfg.numbers.includes(key.value) || ['gt', 'gte', 'lt', 'lte'].includes(test.value);
+      arg.inputMode = numeric ? 'decimal' : 'text';
+      const binary = ['fixed', 'main', 'allowComments', 'allowRate', 'noIndex'].includes(key.value);
+      choices.replaceChildren();
+      if (binary) choices.append(new Option('Да', '1'), new Option('Нет', '0'));
+      arg.placeholder = binary ? '1 — да, 0 — нет' : numeric ? 'Число' : 'Значение';
+    }
+    test.addEventListener('change', adapt);
     arg.value = value;
     const remove = node(row, 'button', 'Удалить');
     remove.type = 'button';
@@ -511,10 +584,11 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     );
     function operators() {
       const field = key.value;
-      const allowed = field?allowedOps(field):['exist'];
+      const allowed = field ? allowedOps(field) : ['exist'];
       const previous = test.value;
       test.replaceChildren(...allowed.map((item) => new Option(names[item], item)));
       if (allowed.includes(previous)) test.value = previous;
+      adapt();
       window.DLEFields?.init(test);
     }
     operators();
@@ -577,8 +651,7 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       if (/^[a-zA-Z0-9,:_{}-]{1,512}$/.test(v)) q.set(k, v);
       else (extra.values ??= {})[k] = v;
     }
-    if (rows.children.length)
-      extra.filters = Array.from(rows.children,draftValues);
+    if (conditionsList().length) extra.filters = conditionsList().map(draftValues);
     const ctx = [...context].filter(([, el]) => el.value).map(([k, el]) => [k, el.value]);
     if (ctx.length) extra.context = Object.fromEntries(ctx);
     if (Object.keys(extra).length) {
@@ -600,7 +673,7 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       status.textContent = 'Не удалось обновить адрес';
   }
   function show(next, group, mode) {
-    get('output').hidden = ['helpers','settings'].includes(next);
+    get('output').hidden = ['helpers', 'settings'].includes(next);
     tab = next;
     section = group;
     for (const el of root.querySelectorAll('[data-pane]')) el.hidden = el.dataset.pane !== tab;
@@ -613,58 +686,93 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       if (el.dataset.section === section) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
     }
-    search.value='';filterView();get('output').classList.toggle('bp-dock',tab==='params');
+    search.value = '';
+    filterView();
+    get('output').classList.toggle('bp-dock', tab === 'params');
 
     root.querySelector('[data-act=preview]').textContent = tab === 'result' ? 'Обновить' : 'Предпросмотр';
     helpers.activate(tab === 'helpers');
     if (mode) sync(mode);
   }
-  function filterView(){
-    const term=search.value.trim().toLowerCase();
-    let visible=false;
-    for(const box of get('fields').querySelectorAll('[data-group]')){
-      const id=box.dataset.group;
-      const match=(text)=>text.toLowerCase().includes(term);
-      const groupMatch=match(groups[id][0]);
-      let any=false;
-      for(const row of box.querySelectorAll('[data-param]')){
-        const k=row.dataset.param;
-        row.hidden=fields.get(k).disabled || (term ? !groupMatch&&!match([labels[k],k,hints[k],{ttl:'кэш кеш',fixed:'закрепление',nav:'пагинация'}[k]].join(' ')):section==='modified'&&!row.classList.contains('bp-modified'));
+  function filterView() {
+    const term = search.value.trim().toLowerCase();
+    let visible = false;
+    for (const box of get('fields').querySelectorAll('[data-group]')) {
+      const id = box.dataset.group;
+      const match = (text) => text.toLowerCase().includes(term);
+      const groupMatch = match(groups[id][0]);
+      let any = false;
+      for (const row of box.querySelectorAll('[data-param]')) {
+        const k = row.dataset.param;
+        row.hidden =
+          fields.get(k).disabled ||
+          (term
+            ? !groupMatch &&
+              !match(
+                [labels[k], k, hints[k], { ttl: 'кэш кеш', fixed: 'закрепление', nav: 'пагинация' }[k]].join(
+                  ' ',
+                ),
+              )
+            : section === 'modified' && !row.classList.contains('bp-modified'));
         any ||= !row.hidden;
       }
-      if(id==='filters')any=term?groupMatch||match('where any фильтры'):section!=='modified'||rows.childElementCount>0;
-      box.hidden=term||Object.hasOwn(views,section)?!any:id!==section;
+      if (id === 'filters')
+        any = term
+          ? groupMatch || match('where any фильтры')
+          : section !== 'modified' || conditionsList().length > 0;
+      box.hidden = term || Object.hasOwn(views, section) ? !any : id !== section;
       visible ||= !box.hidden;
     }
-    empty.hidden=visible;empty.textContent=term?'Ничего не найдено':'Изменённых параметров нет';
+    empty.hidden = visible;
+    empty.textContent = term ? 'Ничего не найдено' : 'Изменённых параметров нет';
   }
-  owner.listen(search,'input',filterView);
+  owner.listen(search, 'input', filterView);
   let snapshot;
-  function draftValues(row){
-    return conditionFields.get(row).map((el,i)=>i===1&&!el.value?row.dataset.draft||'':el.value);
+  function draftValues(row) {
+    return conditionFields
+      .get(row)
+      .map((el, i) => (i === 1 && !el.value ? row.dataset.draft || '' : el.value));
   }
-  function forget(){snapshot=null;get('undo').hidden=true;}
-  function remember(){
-    snapshot={values:[...fields.keys()].map(k=>[k,val(k)]),filters:Array.from(rows.children,draftValues),ctx:[...context.values()].map(el=>el.value),section};
-    get('undo').hidden=false;
+  function forget() {
+    snapshot = null;
+    get('undo').hidden = true;
   }
-  function assign(k,v){
-    setField(k,v);syncPicker(k);
-    if(fields.get(k).matches('select'))window.DLEFields?.init(fields.get(k));
+  function remember() {
+    snapshot = {
+      values: [...fields.keys()].map((k) => [k, val(k)]),
+      filters: conditionsList().map(draftValues),
+      ctx: [...context.values()].map((el) => el.value),
+      section,
+    };
+    get('undo').hidden = false;
   }
-  function clearRows(){window.DLEFields?.destroy(rows);rows.replaceChildren();}
-  function resetKeys(id,k){
+  function assign(k, v) {
+    setField(k, v);
+    syncPicker(k);
+    if (fields.get(k).matches('select')) window.DLEFields?.init(fields.get(k));
+  }
+  function clearRows() {
+    for (const row of conditionsList()) {
+      window.DLEFields?.destroy(row);
+      row.remove();
+    }
+  }
+  function resetKeys(id, k) {
     remember();
-    if(id==='filters')clearRows();
-    else for(const key of k?[k]:groups[id][1].split(' '))assign(key,initial(key));
+    if (id === 'filters') clearRows();
+    else for (const key of k ? [k] : groups[id][1].split(' ')) assign(key, initial(key));
     update();
   }
-  get('undo').onclick=()=>{
-    if(!snapshot)return;
-    for(const [k,v] of snapshot.values)assign(k,v);
-    clearRows();snapshot.filters.forEach(args=>condition(...args));
-    [...context.values()].forEach((el,i)=>el.value=snapshot.ctx[i]);
-    show('params',snapshot.section,'replace');get('undo').hidden=true;snapshot=null;update();
+  get('undo').onclick = () => {
+    if (!snapshot) return;
+    for (const [k, v] of snapshot.values) assign(k, v);
+    clearRows();
+    snapshot.filters.forEach((args) => condition(...args));
+    [...context.values()].forEach((el, i) => (el.value = snapshot.ctx[i]));
+    show('params', snapshot.section, 'replace');
+    get('undo').hidden = true;
+    snapshot = null;
+    update();
   };
   function hydrate() {
     const q = new URL(owner.url).searchParams;
@@ -690,7 +798,7 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
           a.length !== 4 ||
           !a.every((v) => typeof v === 'string') ||
           !['where[]', 'any[]'].includes(a[0]) ||
-          (!['','xf:'].includes(a[1])&&!allowedOps(a[1]).includes(a[2])),
+          (!['', 'xf:'].includes(a[1]) && !allowedOps(a[1]).includes(a[2])),
       )
     )
       throw Error('Проверьте параметры ссылки');
@@ -703,8 +811,10 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     conditions.forEach((a) => condition(...a));
     for (const k of pickers.keys()) syncPicker(k);
     show(
-      ['helpers', 'settings','result'].includes(q.get('tab')) ? q.get('tab') : 'params',
-      Object.hasOwn(views,q.get('section')) || Object.hasOwn(groups, q.get('section')) ? q.get('section') : 'basic',
+      ['helpers', 'settings', 'result'].includes(q.get('tab')) ? q.get('tab') : 'params',
+      Object.hasOwn(views, q.get('section')) || Object.hasOwn(groups, q.get('section'))
+        ? q.get('section')
+        : 'basic',
     );
     update();
     if (tab === 'result') root.querySelector('[data-act=preview]').click();
@@ -783,6 +893,17 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     const yesterday = fields.get('period').querySelector('[value=yesterday]');
     const future = val('future') === '1';
     updateDays(future);
+    const example = get('day-example');
+    calendar.hidden = !val('days');
+    if (!calendar.hidden) {
+      calendar.replaceChildren(...Array.from(example.children, (e) => e.cloneNode(true)));
+      calendar.querySelector('summary').textContent =
+        (future ? 'Афиша · ' : 'Публикации · ') +
+        (example.querySelector('small').textContent || 'Проверьте период');
+      calendar.querySelector('small').remove();
+    }
+    goDates.hidden = !future;
+    goDates.textContent = val('days') ? 'Изменить период →' : 'Настроить период →';
     if (yesterday.disabled !== future) {
       yesterday.disabled = future;
       if (future && val('period') === 'yesterday') fields.get('period').value = '';
@@ -805,11 +926,18 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       to: !!(val('days') || val('period')),
     };
     const changedKeys = new Set();
-    const summary=get('summary');summary.replaceChildren();
-    function chip(text,id,row,remove){
-      const pair=node(summary,'span');
-      jump(pair,text,()=>{show('params',id,'push');row.scrollIntoView({block:'center'});row.querySelector('input:not([type=hidden]),.dle-select button,select')?.focus({preventScroll:true});});
-      jump(pair,'×',remove).setAttribute('aria-label','Убрать '+text);
+    const summary = get('summary');
+    summary.replaceChildren();
+    function chip(text, id, row, remove) {
+      const pair = node(summary, 'span');
+      jump(pair, text, () => {
+        show('params', id, 'push');
+        row.scrollIntoView({ block: 'center' });
+        row
+          .querySelector('input:not([type=hidden]),.dle-select button,select')
+          ?.focus({ preventScroll: true });
+      });
+      jump(pair, '×', remove).setAttribute('aria-label', 'Убрать ' + text);
     }
     const encode = (v) =>
       encodeURIComponent(v)
@@ -836,23 +964,51 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
         el.disabled = !!disabled[k];
         if (el.matches('select')) window.DLEFields?.init(el);
       }
-      const revert=row.querySelector('[data-revert]');
-      revert.hidden=!changedKeys.has(k);revert.title=row.querySelector('.bp-modified-label').title;
+      const revert = row.querySelector('[data-revert]');
+      revert.hidden = !changedKeys.has(k);
+      revert.title = row.querySelector('.bp-modified-label').title;
       if (!changedKeys.has(k)) continue;
-      const id=row.closest('[data-group]').dataset.group;
-      const value=pickers.has(k)?val(k).split(',').map(n=>cfg.categories[n]||n).join(', '):el.options&&!val(k).includes(':')?el.selectedOptions[0]?.text:val(k);
-      chip(labels[k]+(el.type==='checkbox'?'':' · '+value),id,row,()=>resetKeys(id,k));
+      const id = row.closest('[data-group]').dataset.group;
+      const value = pickers.has(k)
+        ? val(k)
+            .split(',')
+            .map((n) => cfg.categories[n] || n)
+            .join(', ')
+        : el.options && !val(k).includes(':')
+          ? el.selectedOptions[0]?.text
+          : val(k);
+      chip(labels[k] + (el.type === 'checkbox' ? '' : ' · ' + value), id, row, () => resetKeys(id, k));
       const placeholder =
         (['ids', 'excludeIds', 'related'].includes(k) && val(k) === '{news-id}') ||
         (['categories', 'excludeCategories'].includes(k) && val(k) === '{category-id}');
       query.push(k + '=' + (placeholder ? val(k) : encode(val(k))));
     }
-    let incomplete=false,validRows=0;for (const row of rows.children) {
+    let incomplete = false,
+      validRows = 0;
+    for (const block of conditionGroups.values()) block.hidden = !block.querySelector('.bp-condition');
+    for (const row of conditionsList()) {
       const [group, key, op, arg] = conditionFields.get(row);
       arg.hidden = op.value.endsWith('exist');
-      if(!key.value||(!arg.hidden&&!arg.value.trim())){incomplete=true;continue;}
+      if (!key.value || (!arg.hidden && !arg.value.trim())) {
+        incomplete = true;
+        continue;
+      }
       validRows++;
-      chip((group.value==='any[]'?'ИЛИ · ':'')+key.selectedOptions[0].text+' '+names[op.value]+(arg.hidden?'':' '+arg.value),'filters',row,()=>{remember();window.DLEFields?.destroy(row);row.remove();update();});
+      chip(
+        (group.value === 'any[]' ? 'ИЛИ · ' : '') +
+          key.selectedOptions[0].text +
+          ' ' +
+          names[op.value] +
+          (arg.hidden ? '' : ' ' + arg.value),
+        'filters',
+        row,
+        () => {
+          remember();
+          window.DLEFields?.destroy(row);
+          row.remove();
+          update();
+        },
+      );
       const expr =
         (op.value.startsWith('!') ? '!' : '') +
         key.value +
@@ -861,21 +1017,22 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
         (arg.hidden ? '' : ':' + arg.value);
       query.push(group.value + '=' + encode(expr));
     }
-    add.disabled = rows.children.length >= 12;
+    add.disabled = conditionsList().length >= 12;
     addXf.disabled = add.disabled || !cfg.xfields.length;
     for (const [id, count] of counters) {
       const changed =
-        id === 'filters'
-          ? validRows
-          : groups[id][1].split(' ').filter((k) => changedKeys.has(k)).length;
-      count.textContent = String(changed);count.hidden=!changed;
-      root.querySelector('[data-reset-group='+id+']').hidden=!changed && !(id==='filters'&&incomplete);
+        id === 'filters' ? validRows : groups[id][1].split(' ').filter((k) => changedKeys.has(k)).length;
+      count.textContent = String(changed);
+      count.hidden = !changed;
+      root.querySelector('[data-reset-group=' + id + ']').hidden =
+        !changed && !(id === 'filters' && incomplete);
       count.classList.toggle('bp-changed', changed > 0);
       count.setAttribute('aria-label', 'Изменено настроек: ' + changed);
     }
-    const total=get('menu').querySelector('[data-section=modified] span');
-    total.textContent=String(query.length);total.hidden=!query.length;
-    if(!query.length)summary.textContent='Параметры по умолчанию';
+    const total = get('menu').querySelector('[data-section=modified] span');
+    total.textContent = String(query.length);
+    total.hidden = !query.length;
+    if (!query.length) summary.textContent = 'Параметры по умолчанию';
     filterView();
     const line = '{include file="' + path + (query.length ? '?' + query.join('&') : '') + '"}';
     const copy = root.querySelector('[data-act=copy]');
@@ -900,7 +1057,10 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       status.textContent = error.message;
       return;
     }
-    if(incomplete){copy.disabled=preview.disabled=true;status.textContent='Заполните или удалите незавершённое условие.';}
+    if (incomplete) {
+      copy.disabled = preview.disabled = true;
+      status.textContent = 'Заполните или удалите незавершённое условие.';
+    }
   }
   function invalid(field, message) {
     throw Object.assign(Error(message), { field });
@@ -1026,8 +1186,7 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     const { values, conditions } = parseLine(line);
     for (const k of fields.keys()) setField(k, values.get(k) ?? initial(k));
     for (const el of context.values()) el.value = '';
-    window.DLEFields?.destroy(rows);
-    rows.replaceChildren();
+    clearRows();
     for (const el of fields.values()) if (el.matches('select')) window.DLEFields?.init(el);
     conditions.forEach((args) => condition(...args));
     for (const k of pickers.keys()) syncPicker(k);
@@ -1037,14 +1196,16 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     if (
       event.target.matches('input[data-key],input[data-sort-field],.bp-condition input,[data-context] input')
     ) {
-      forget();syncPicker(event.target.dataset.key);
+      forget();
+      syncPicker(event.target.dataset.key);
       update();
     }
   });
   owner.listen(root, 'change', (event) => {
     if (event.target.closest('[data-pane=helpers]') || event.target.id === prefix + 'smart-cache') return;
     if (tokens.has(event.target) || event.target.matches('select,[data-rel=calendardate],input.switch')) {
-      forget();update();
+      forget();
+      update();
       sync();
     }
   });
@@ -1056,7 +1217,11 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       return;
     }
     const next = event.target.closest('[data-tab-name]')?.dataset.tabName;
-    if(next==='result'&&root.querySelector('[data-act=preview]').disabled){show('params',rows.childElementCount?'filters':section,'push');status.scrollIntoView({block:'center'});return;}
+    if (next === 'result' && root.querySelector('[data-act=preview]').disabled) {
+      show('params', conditionsList().length ? 'filters' : section, 'push');
+      status.scrollIntoView({ block: 'center' });
+      return;
+    }
     if (next) {
       show(next, section, 'push');
       if (next === 'result' && get('result').hidden) root.querySelector('[data-act=preview]').click();
@@ -1065,16 +1230,19 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     const action = event.target.closest('[data-act]')?.dataset.act;
     if (!action) return;
     try {
-      if (action === 'reset') {remember();
+      if (action === 'reset') {
+        remember();
         restore('{include file="' + path + '"}');
         show('params', 'basic', 'replace');
       }
       if (action === 'add' || action === 'xf') {
-        forget();condition('where[]', action === 'xf' ? 'xf:' : '');
+        forget();
+        condition('where[]', action === 'xf' ? 'xf:' : '');
         update();
       }
       if (action === 'remove') {
-        remember();window.DLEFields?.destroy(event.target.parentNode);
+        remember();
+        window.DLEFields?.destroy(event.target.parentNode);
         event.target.parentNode.remove();
         update();
       }
@@ -1086,7 +1254,8 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
           (line) => {
             if (owner.dead) return;
             try {
-              restore(line);forget();
+              restore(line);
+              forget();
               show('params', 'basic', 'replace');
             } catch (error) {
               status.textContent = error.message;

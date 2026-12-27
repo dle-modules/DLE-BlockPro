@@ -228,7 +228,7 @@ try {
   await click('xf');
   assert.doesNotMatch(await line.inputValue(), /where/);
   assert.ok(await bp.locator('[data-act=copy]').isDisabled());
-  await bp.locator('.bp-condition select[aria-label="Поле"]').selectOption('xf:price',{force:true});
+  await bp.locator('.bp-condition select[aria-label="Поле"]').selectOption('xf:price', { force: true });
   assert.match(await line.inputValue(), /sort=xfnum:price.*where\[\]=xf:price:exist/);
   assert.deepEqual((await preview()).metrics.ids, [25, 24]);
   await click('reset');
@@ -330,7 +330,7 @@ try {
   await click('remove');
   assert.doesNotMatch(await line.inputValue(), /where/);
   await click('add');
-  await bp.locator('.bp-condition select[aria-label="Поле"]').selectOption('title',{force:true});
+  await bp.locator('.bp-condition select[aria-label="Поле"]').selectOption('title', { force: true });
   await bp.locator('.bp-condition .dle-select button').last().click();
   await p
     .locator('a[role=option]:visible')

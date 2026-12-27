@@ -180,13 +180,85 @@
   margin-block: var(--sp-2) var(--sp-4);
 }
 
-.bp-editor .bp-dock {position:sticky;bottom:0;z-index:3;max-height:36vh;overflow:auto;align-self:end}
-.bp-editor [data-summary]{margin-block:var(--sp-2);max-height:4.8rem;overflow:auto}
-.bp-editor [data-summary] span{display:flex;max-width:100%;min-width:0}
-.bp-editor [data-summary] .btn:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
-.bp-editor [data-revert]{padding:0 var(--sp-2);margin-inline-start:var(--sp-2)}
-.bp-editor [data-reset-group]{margin-inline-start:auto}
-.bp-editor [data-fields]{min-width:0}
-.bp-editor [data-fields] .setgrp + .setgrp{margin-top:var(--sp-2)}
-.bp-editor [data-param] {scroll-margin-block:7rem 36vh}
-@media(max-height:550px),(max-width:640px){.bp-editor .bp-dock{position:static;max-height:none;overflow:visible}}
+.bp-editor .bp-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  max-height: 36vh;
+  overflow: auto;
+  align-self: end;
+}
+.bp-editor [data-summary] {
+  margin-block: var(--sp-2);
+  max-height: 4.8rem;
+  overflow: auto;
+}
+.bp-editor [data-summary] span {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+}
+.bp-editor [data-summary] .btn:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.bp-editor [data-revert] {
+  padding: 0 var(--sp-2);
+  margin-inline-start: var(--sp-2);
+}
+.bp-editor [data-reset-group] {
+  margin-inline-start: auto;
+}
+.bp-editor [data-fields] {
+  min-width: 0;
+}
+.bp-editor [data-fields] .setgrp + .setgrp {
+  margin-top: var(--sp-2);
+}
+.bp-editor [data-param] {
+  scroll-margin-block: 7rem 36vh;
+}
+@media (max-height: 550px), (max-width: 640px) {
+  .bp-editor .bp-dock {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+}
+
+.bp-editor .bp-pair {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+}
+.bp-editor .bp-pair:has(> [hidden] + [hidden]) {
+  display: none;
+}
+.bp-editor .bp-pair > .srow {
+  flex: 1 1 19rem;
+  min-width: 0;
+}
+.bp-editor .bp-pair:has(> .srow:not([hidden]) + .srow:not([hidden])) > .srow {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+.bp-editor .bp-pair .srow :is(.srow__t, .srow__f) {
+  max-width: 100%;
+  width: 100%;
+  min-width: 0;
+  flex: auto;
+}
+.bp-editor .bp-condition datalist {
+  display: none;
+}
+.bp-editor [data-group='filters'] h3 {
+  margin-block: var(--sp-3);
+}
+.bp-editor [data-calendar] .bp-days {
+  flex-wrap: wrap;
+}
