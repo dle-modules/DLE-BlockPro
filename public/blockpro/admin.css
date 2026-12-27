@@ -295,3 +295,30 @@
     max-height: calc(100vh - 10rem);
   }
 }
+
+.bp-editor [data-widget-list] label {
+  display: block;
+  margin-block: var(--sp-3);
+}
+.bp-editor [data-widget-list] .panel {
+  margin-top: var(--sp-3);
+  overflow-wrap: anywhere;
+}
+.bp-editor [data-widget-name] {
+  flex: 1 1 15rem;
+}
+
+.bp-editor [data-fold] {
+  float: inline-end;
+  margin-inline-start: var(--sp-2);
+}
+.bp-editor .bp-folded > label,
+.bp-editor .bp-folded [data-summary] {
+  display: none;
+}
+.bp-editor [data-settings] .srow__f {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+}

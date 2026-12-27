@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 const [web, db] = process.argv.slice(2);
 assert.ok([web, db].every((id) => /^[a-f0-9]{64}$/.test(id)) && process.env.BP_PASS);
-const base = 'http://127.0.0.1:18225/',
+const base = 'http://127.0.0.1:' + (process.argv[4] || 18225) + '/',
   admin = base + 'skadmin.php?mod=',
   zip = 'dist/BlockPro-7.0.0.zip';
 const shell = (cmd, input) =>
@@ -92,9 +92,13 @@ try {
   await p.setViewportSize({ width: 1280, height: 720 });
   const dock = await bp.locator('[data-act=copy]').boundingBox();
   assert.ok(dock.y + dock.height <= 720, JSON.stringify(dock));
+  await bp.locator('[data-fold]').click();
+  assert.ok(await line.isHidden());
+  await bp.locator('[data-fold]').click();
+  assert.ok(await line.isVisible());
   await bp.locator('[data-tab-name=settings]').click();
   const toggle = bp.locator('[data-settings] input');
-  const saveMode = bp.locator('[data-settings] button');
+  const saveMode = bp.locator('[data-settings] button.btn--primary');
   for (const enabled of [false, true]) {
     await toggle.setChecked(enabled);
     assert.ok(await saveMode.isEnabled());
@@ -102,6 +106,10 @@ try {
     await bp.locator('[data-settings] small').filter({ hasText: 'Режим сохранён' }).waitFor();
     assert.equal(await toggle.isChecked(), enabled);
   }
+  await bp.getByRole('button', { name: 'Очистить кеш ID всех блоков' }).click();
+  await p.locator('.dle-dialog:visible').getByRole('button', { name: 'Очистить', exact: true }).click();
+  await bp.locator('[data-settings] small').filter({ hasText: 'Кеш ID всех блоков очищен' }).waitFor();
+  assert.ok(await toggle.isChecked());
   await bp.locator('[data-tab-name=params]').click();
   await p.setViewportSize({ width: 1280, height: 840 });
   await bp.locator('[data-key=sort]').selectOption('ids');
@@ -109,6 +117,53 @@ try {
   assert.equal(await line.inputValue(), '');
   await click('reset');
   assert.equal(await line.inputValue(), '{include file="engine/modules/blockpro.php"}');
+  await bp.locator('[data-tab-name=widgets]').click();
+  const widgets = bp.locator('[data-widget-list]');
+  await bp.locator('[data-widget-name]').fill('Новости & тест');
+  await bp.locator('[data-widget-create]').click();
+  await widgets.getByText('Новости & тест · Черновик').waitFor();
+  assert.equal(await widgets.locator('a').count(), 0);
+  await widgets.getByText('Опубликовать для гостей').click();
+  await widgets.locator('a').waitFor();
+  const address = await widgets.locator('a').getAttribute('href');
+  const embed = await session();
+  const response = await embed.goto(address);
+  assert.equal(response.status(), 200);
+  assert.equal(await embed.locator('li').count(), 10);
+  const feed = await embed.request.get(address + '&format=rss');
+  assert.equal(feed.status(), 200);
+  assert.equal(
+    await embed.evaluate(
+      (xml) => new DOMParser().parseFromString(xml, 'application/xml').querySelectorAll('rss item').length,
+      await feed.text(),
+    ),
+    10,
+  );
+  sql("UPDATE lab_post_extras SET access='5:3' WHERE news_id=25");
+  assert.doesNotMatch(await (await p.request.get(address)).text(), /newsid=25"/);
+  sql("UPDATE lab_post_extras SET access='' WHERE news_id=25");
+  shell(
+    'cat >widget-host.html',
+    '<!doctype html><meta charset="utf-8"><title>Widget</title><body>External page</body>',
+  );
+  const other = base.replace('127.0.0.1', 'localhost') + 'widget-host.html';
+  await embed.route(other, (r) => r.continue());
+  await embed.goto(other);
+  assert.notEqual(new URL(embed.url()).origin, new URL(address).origin);
+  await embed.addScriptTag({ url: address + '&format=js' });
+  await embed.frameLocator('iframe[title=BlockPro]').locator('li').first().waitFor();
+  await widgets.getByText('Снять с публикации').click();
+  await widgets.getByText('Новости & тест · Черновик').waitFor();
+  assert.equal((await embed.request.get(address)).status(), 404);
+  await widgets.getByText('Опубликовать для гостей').click();
+  await widgets.locator('a').waitFor();
+  assert.equal((await embed.request.get(address)).status(), 200);
+  await widgets.getByText('Удалить', { exact: true }).click();
+  await p.locator('.dle-dialog:visible').getByRole('button', { name: 'Удалить', exact: true }).click();
+  await bp.locator('[data-widget-status]').filter({ hasText: 'Виджетов пока нет' }).waitFor();
+  assert.equal((await embed.request.get(address)).status(), 404);
+  await bp.locator('[data-tab-name=params]').click();
+  console.log('Widget draft, publish, HTML, RSS, JS iframe and unpublish PASS');
   const firstPreview = await preview();
   assert.equal(firstPreview.count, 10);
   assert.equal(firstPreview.sql.length, firstPreview.metrics.queries);

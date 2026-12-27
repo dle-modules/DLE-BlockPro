@@ -113,9 +113,20 @@ final class Generator
             <button type="button" class="btn" data-tab-name="params">Параметры</button>
             <button type="button" class="btn" data-tab-name="result">Результат</button>
             <button type="button" class="btn" data-tab-name="helpers">Хелперы</button>
+            <button type="button" class="btn" data-tab-name="widgets">Виджеты</button>
             <button type="button" class="btn" data-tab-name="settings">Настройки</button>
             <a class="btn" href="https://blockpro.ru/" target="_blank" rel="noopener noreferrer">Документация</a>
           </nav>
+          <section class="panel bp-pad" data-pane="widgets" hidden>
+            <h2>Виджеты для других сайтов</h2>
+            <p>Виджет показывает заголовки и ссылки для гостей без оформления шаблона, комментариев и навигации. Афиша и параметры, требующие контекста страницы, недоступны.</p>
+            <div class="bp-actions">
+              <input class="form-control" data-widget-name maxlength="120" placeholder="Название виджета" aria-label="Название виджета">
+              <button type="button" class="btn btn--primary" data-widget-create>Сохранить текущую выборку как черновик</button>
+            </div>
+            <p role="status" data-widget-status></p>
+            <div data-widget-list></div>
+          </section>
           <section class="panel setgrp" data-pane="settings" hidden>
             <div class="panel__h"><h2>Настройки всех блоков сайта</h2></div>
             <div class="srows" data-settings></div>
@@ -153,6 +164,7 @@ final class Generator
           </div>
           <div role="alert" data-warning></div>
           <div class="panel bp-pad" data-output>
+            <button class="btn" type="button" data-fold aria-expanded="true">Свернуть строку</button>
             <label><b>Строка подключения</b><textarea class="form-control" readonly rows="2" dir="ltr" data-line></textarea></label>
             <div class="bp-actions" data-summary></div>
             <button class="btn" type="button" data-undo hidden>Отменить сброс</button>
@@ -165,6 +177,7 @@ final class Generator
             <div role="status" data-status></div>
           </div>
           <div data-pane="result" hidden>
+          <button type="button" class="btn" data-widget-open>Создать виджет</button>
           <button type="button" class="btn" data-edit>Изменить параметры</button>
           <div class="panel bp-pad"><label><input type="checkbox" class="switch" data-test-cache> Проверить с кешированием</label>
           <small>Отдельный кеш администратора. Нажмите «Обновить» повторно для проверки попадания.</small></div>

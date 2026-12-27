@@ -1,4 +1,4 @@
-param([string]$Dle = 'D:/OSPanel/domains/DLE')
+param([string]$Dle = 'D:/OSPanel/domains/DLE',[ValidateRange(1024,65535)][int]$Port=18225)
 $ErrorActionPreference='Stop'
 $lab='bp-e2e-'+[guid]::NewGuid().ToString('N')
 docker volume inspect sk22_code | Out-Null
@@ -16,21 +16,21 @@ try {
         Start-Sleep 1
     }
     if ($LASTEXITCODE) {throw 'Database timeout'}
-    $web=docker run -d --rm --network $lab --network-alias bp-http -e BP_PASS -v sk22_code:/src:ro -v "${Dle}/install.php:/install.php:ro" -v "${PSScriptRoot}:/suite:ro" -w /tmp/web sk22-php sh -c 'tr -d "\r" </suite/start.sh | sh'
+    $web=docker run -d --rm --network $lab --network-alias bp-http -e BP_PASS -e "BP_PORT=$Port" -v sk22_code:/src:ro -v "${Dle}/install.php:/install.php:ro" -v "${PSScriptRoot}:/suite:ro" -w /tmp/web sk22-php sh -c 'tr -d "\r" </suite/start.sh | sh'
     if ($LASTEXITCODE) {throw 'PHP'}
-    $proxy=docker run --rm -d -p 127.0.0.1:18225:80 -v "${PSScriptRoot}/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine sh -c 'until getent hosts bp-http >/dev/null; do sleep 1; done; exec nginx -g "daemon off;"'
+    $proxy=docker run --rm -d -p "127.0.0.1:${Port}:80" -v "${PSScriptRoot}/nginx.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.27-alpine sh -c 'until getent hosts bp-http >/dev/null; do sleep 1; done; exec nginx -g "daemon off;"'
     if ($LASTEXITCODE) {throw 'Local proxy'}
     docker network connect $lab $proxy
     if ($LASTEXITCODE) {throw 'Proxy connection'}
     for ($i=0;$i -lt 35;$i++) {
         try {
-            $r=Invoke-WebRequest http://127.0.0.1:18225/skadmin.php -TimeoutSec 3
+            $r=Invoke-WebRequest "http://127.0.0.1:${Port}/skadmin.php" -TimeoutSec 3
             if ($r.Content.Contains('auth-name')) {break}
         } catch {}
         Start-Sleep 1
     }
     if ($i -eq 35) {throw 'Login unavailable'}
-    node tests/sk22/accept.mjs $web $db
+    node tests/sk22/accept.mjs $web $db $Port
     if ($LASTEXITCODE) {throw 'Browser checks'}
 } finally {
     Remove-Item Env:BP_PASS

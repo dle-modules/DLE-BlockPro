@@ -9,9 +9,12 @@
 <filedelete>1</filedelete>
 <mysqlenable><![CDATA[DELETE FROM {prefix}_admin_sections WHERE name='blockpro';
 INSERT INTO {prefix}_admin_sections (name,title,descr,icon,allow_groups) VALUES ('blockpro','BlockPro','Блоки новостей','{blockpro_icon}','1');]]></mysqlenable>
-<mysqlupgrade><![CDATA[UPDATE {prefix}_admin_sections SET icon='{blockpro_icon}' WHERE name='blockpro';]]></mysqlupgrade>
+<mysqlinstall><![CDATA[CREATE TABLE IF NOT EXISTS {prefix}_bp7_widgets (id CHAR(32) NOT NULL PRIMARY KEY, title VARCHAR(120) NOT NULL, params TEXT NOT NULL, published TINYINT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;]]></mysqlinstall>
+<mysqlupgrade><![CDATA[CREATE TABLE IF NOT EXISTS {prefix}_bp7_widgets (id CHAR(32) NOT NULL PRIMARY KEY, title VARCHAR(120) NOT NULL, params TEXT NOT NULL, published TINYINT NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+UPDATE {prefix}_admin_sections SET icon='{blockpro_icon}' WHERE name='blockpro';]]></mysqlupgrade>
 <mysqldisable><![CDATA[DELETE FROM {prefix}_admin_sections WHERE name='blockpro';]]></mysqldisable>
-<mysqldelete><![CDATA[DELETE FROM {prefix}_admin_sections WHERE name='blockpro';]]></mysqldelete>
+<mysqldelete><![CDATA[UPDATE {prefix}_bp7_widgets SET published=0;
+DELETE FROM {prefix}_admin_sections WHERE name='blockpro';]]></mysqldelete>
 <notice>BlockPro 7.0</notice>
 <file name="engine/classes/language.class.php">
 <operation action="after">

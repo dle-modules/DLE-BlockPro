@@ -9,12 +9,17 @@ final class CacheInvalidation
 {
     public static function setMode(string $mode): array
     {
-        if (!defined('DLELanguage::BP7_CACHE_MATCH') || !in_array($mode, ['smart', 'native'], true)) {
+        if (
+            !defined('DLELanguage::BP7_CACHE_MATCH') ||
+            !in_array($mode, ['smart', 'native', 'clear'], true)
+        ) {
             throw new \InvalidArgumentException('Проверьте установку XML-плагина BlockPro');
         }
         $file = ENGINE_DIR . '/data/blockpro.native';
         if ($mode === 'native') {
             $ok = is_file($file) || @file_put_contents($file, '1', LOCK_EX) !== false;
+        } elseif ($mode === 'clear') {
+            $ok = true;
         } else {
             $ok = !is_file($file) || @unlink($file);
         }

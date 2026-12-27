@@ -19,6 +19,14 @@ try {
         return $fail('unavailable', 403);
     }
     $_TIME ??= time();
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['widget'])) {
+        try {
+            Widgets::output($_GET['widget'], $_GET['format'] ?? 'html');
+        } catch (\Throwable) {
+            $fail('unavailable', 404);
+        }
+        return;
+    }
     $key = $_POST['key'] ?? '';
     $page = $_POST['page'] ?? '';
     if (!is_string($page) || !ctype_digit($page) || $page < 1 || $page > 100) {

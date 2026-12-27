@@ -26,7 +26,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (
             empty($admin_content) ||
-            !in_array($_POST['action'] ?? '', ['preview', 'helper', 'cachemode'], true) ||
+            !in_array($_POST['action'] ?? '', ['preview', 'helper', 'cachemode', 'widgets'], true) ||
             !is_string($_POST['user_hash'] ?? null) ||
             !hash_equals($dle_login_hash, $_POST['user_hash'])
         ) {
@@ -35,6 +35,7 @@ try {
         admin_reply(
             'success',
             match ($_POST['action']) {
+                'widgets' => Widgets::manage($_POST),
                 'helper' => Admin\Helpers::run($_POST),
                 'cachemode' => CacheInvalidation::setMode($_POST['mode'] ?? ''),
                 default => Admin\Preview::run($_POST),
@@ -46,7 +47,7 @@ try {
     $css_array[] = 'public/blockpro/admin.css';
     echoheader('BlockPro', 'Генератор', [
         'get' => [''],
-        'post' => ['preview', 'helper', 'cachemode'],
+        'post' => ['preview', 'helper', 'cachemode', 'widgets'],
         'params' => array_merge(
             array_diff(array_keys(Options::defaults()), ['where', 'any']),
             ['tab', 'section', 'helper'],

@@ -310,6 +310,8 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
           : 'Действует штатная очистка DLE. Проверьте установку XML-плагина.',
       );
       const save = node(field, 'button', 'Сохранить и очистить кеш ID');
+      const purge = node(field, 'button', 'Очистить кеш ID всех блоков');
+      purge.disabled = !cfg.cacheIntegration;
       save.type = 'button';
       save.className = 'btn btn--primary';
       save.disabled = true;
@@ -318,31 +320,46 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
         save.disabled = toggle.checked === cfg.smartCache;
         hint.textContent = description;
       });
-      owner.listen(save, 'click', async () => {
+      owner.listen(purge, 'click', () =>
+        window.DLEconfirm(
+          'Сбросить кеш ID всех блоков сайта?',
+          'Очистка кеша',
+          () => saveMode(true),
+          purge,
+          'Очистить',
+        ),
+      );
+      owner.listen(save, 'click', () => saveMode(false));
+      async function saveMode(clearOnly) {
+        if (toggle.disabled) return;
+        purge.disabled = true;
         save.disabled = true;
-        const enabled = toggle.checked;
+        const enabled = clearOnly ? cfg.smartCache : toggle.checked;
         toggle.disabled = true;
         try {
           const result = await owner.request(new URL('?mod=blockpro', owner.url).href, {
             method: 'POST',
             body: new URLSearchParams({
               action: 'cachemode',
-              mode: enabled ? 'smart' : 'native',
+              mode: clearOnly ? 'clear' : enabled ? 'smart' : 'native',
               user_hash: window.dle_login_hash,
             }),
           });
           if (result?.status !== 'success' || result.payload.smart !== enabled)
             throw Error(result?.payload?.message || 'Не удалось сохранить режим');
           cfg.smartCache = enabled;
-          hint.textContent = 'Режим сохранён для всех блоков сайта. Кеш ID BlockPro очищен.';
+          hint.textContent = clearOnly
+            ? 'Кеш ID всех блоков очищен.'
+            : 'Режим сохранён для всех блоков сайта. Кеш ID BlockPro очищен.';
           get('result').hidden = true;
         } catch (error) {
-          toggle.checked = !enabled;
+          toggle.checked = cfg.smartCache;
           hint.textContent = error.message;
         } finally {
-          toggle.disabled = false;
+          toggle.disabled = purge.disabled = false;
+          save.disabled = toggle.checked === cfg.smartCache;
         }
-      });
+      }
     }
     for (const k of keys.split(' ').filter(Boolean)) {
       const row = node(grid, 'div');
@@ -672,9 +689,108 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     if (url.href !== owner.url && !window.DLEShell.bind(owner, url.href, mode))
       status.textContent = 'Не удалось обновить адрес';
   }
+  const fold = get('fold');
+  fold.onclick = () => {
+    const folded = get('output').classList.toggle('bp-folded');
+    fold.textContent = folded ? 'Показать строку' : 'Свернуть строку';
+    fold.setAttribute('aria-expanded', String(!folded));
+  };
+  let widgetsBusy = false;
+  get('widget-open').onclick = () => show('widgets', section, 'push');
+  get('widget-create').onclick = () => widgets('create');
+  async function widgets(operation, id = '') {
+    if (widgetsBusy) return;
+    const message = get('widget-status'),
+      title = get('widget-name'),
+      create = get('widget-create');
+    if (
+      operation === 'create' &&
+      (!title.value.trim() || !get('line').value || root.querySelector('[data-act=copy]').disabled)
+    ) {
+      message.textContent = 'Укажите название и проверьте параметры блока.';
+      return;
+    }
+    widgetsBusy = true;
+    create.disabled = true;
+    message.textContent = 'Загрузка…';
+    try {
+      const response = await owner.request(new URL('?mod=blockpro', owner.url).href, {
+        method: 'POST',
+        body: new URLSearchParams({
+          action: 'widgets',
+          operation,
+          id,
+          title: title.value,
+          includeLine: get('line').value,
+          user_hash: window.dle_login_hash,
+        }),
+      });
+      if (owner.dead) return;
+      if (response.status !== 'success')
+        throw Error(response.payload?.message || 'Проверьте параметры виджета');
+      const list = get('widget-list');
+      list.replaceChildren();
+      if (operation === 'create') title.value = '';
+      message.textContent = response.payload.items.length ? '' : 'Виджетов пока нет';
+      for (const item of response.payload.items) {
+        const published = Number(item.published) === 1;
+        const card = node(list, 'section');
+        card.className = 'panel bp-pad';
+        node(card, 'h3', item.title + ' · ' + (published ? 'Опубликован' : 'Черновик'));
+        const code = (label, text) => {
+          const field = node(node(card, 'label', label), 'textarea');
+          field.className = 'form-control';
+          field.readOnly = true;
+          field.dir = 'ltr';
+          field.value = text;
+          field.onclick = () => field.select();
+        };
+        code('Строка подключения', item.params);
+        const actions = node(card, 'div');
+        actions.className = 'bp-actions';
+        jump(actions, 'Открыть в генераторе', () => {
+          try {
+            remember();
+            restore(item.params);
+            show('params', 'modified', 'push');
+          } catch (error) {
+            message.textContent = error.message;
+          }
+        });
+        jump(actions, published ? 'Снять с публикации' : 'Опубликовать для гостей', () =>
+          widgets(published ? 'hide' : 'publish', item.id),
+        );
+        jump(actions, 'Удалить', (e) =>
+          window.DLEconfirmDelete(
+            'Удалить виджет и отключить внешние ссылки?',
+            'Удаление',
+            () => widgets('delete', item.id),
+            e.currentTarget,
+          ),
+        );
+        if (!published) continue;
+        const url = new URL('index.php?controller=ajax&mod=blockpro&widget=' + item.id, owner.url);
+        const link = node(actions, 'a', 'Предпросмотр');
+        link.href = url.href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const embed = url.href.replaceAll('&', '&amp;');
+        code('JavaScript', '<script defer src="' + embed + '&amp;format=js"></script>');
+        code('RSS', url.href + '&format=rss');
+        code('iframe', '<iframe title="BlockPro" src="' + embed + '"></iframe>');
+      }
+    } catch (error) {
+      if (!owner.dead) message.textContent = error.message;
+    } finally {
+      widgetsBusy = false;
+      create.disabled = false;
+    }
+  }
   function show(next, group, mode) {
-    get('output').hidden = ['helpers', 'settings'].includes(next);
+    if (next === 'result' && get('output').classList.contains('bp-folded')) fold.click();
+    get('output').hidden = ['helpers', 'settings', 'widgets'].includes(next);
     tab = next;
+    if (tab === 'widgets') widgets('list');
     section = group;
     for (const el of root.querySelectorAll('[data-pane]')) el.hidden = el.dataset.pane !== tab;
     for (const el of root.querySelectorAll('[data-tab-name]')) {
@@ -811,7 +927,7 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     conditions.forEach((a) => condition(...a));
     for (const k of pickers.keys()) syncPicker(k);
     show(
-      ['helpers', 'settings', 'result'].includes(q.get('tab')) ? q.get('tab') : 'params',
+      ['helpers', 'settings', 'widgets', 'result'].includes(q.get('tab')) ? q.get('tab') : 'params',
       Object.hasOwn(views, q.get('section')) || Object.hasOwn(groups, q.get('section'))
         ? q.get('section')
         : 'basic',
@@ -1370,6 +1486,7 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       }
       if (action === 'import') openImport(event.target);
       if (action === 'copy') {
+        if (!navigator.clipboard && get('output').classList.contains('bp-folded')) fold.click();
         get('line').select();
         if (navigator.clipboard) await navigator.clipboard.writeText(get('line').value);
         else if (!document.execCommand('copy')) throw Error('Скопируйте выделенную строку вручную');

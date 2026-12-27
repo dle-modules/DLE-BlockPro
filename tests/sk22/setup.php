@@ -12,7 +12,7 @@ define('ROOT_DIR', getcwd());
 define('ENGINE_DIR', ROOT_DIR . '/engine');
 $timezone = 'UTC';
 $read_meta = '';
-$url = 'http://127.0.0.1:18225/';
+$url = 'http://127.0.0.1:' . (int) (getenv('BP_PORT') ?: 18225) . '/';
 $admin_mail = "'lab@example.test'";
 $allow_alt_url = 0;
 $selected_language = 'Russian';
