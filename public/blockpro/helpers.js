@@ -37,11 +37,40 @@ window.BlockProHelpers = function (owner, cfg, root, mark, sync, context) {
     controls.clear();
   }
   owner.cleanups.add(dispose);
+  const presets = {
+    image: {
+      'Из краткой новости': { source: 'story', which: 'first' },
+      'Из полной новости': { source: 'full', which: 'first' },
+      'Миниатюра 300 × 200': { process: 'fit', width: '300', height: '200', which: 'first' },
+      'С заглушкой': { fallback: 'default', which: 'first' },
+      Галерея: { which: 'all' },
+    },
+    navigation: {
+      Страницы: { mode: 'pages' },
+      'Показать ещё': { mode: 'more' },
+      'Бесконечная прокрутка': { mode: 'infinite' },
+    },
+  };
   function draw() {
     dispose();
     const [title, specs, help] = schema[key];
     get('title').textContent = title;
     get('help').textContent = help;
+    const toolbar = get('presets');
+    toolbar.replaceChildren();
+    toolbar.hidden = !presets[key];
+    if (presets[key]) {
+      create(toolbar, 'b', '', 'Примеры');
+      for (const [label, options] of Object.entries(presets[key])) {
+        const btn = create(toolbar, 'button', 'btn', label);
+        btn.type = 'button';
+        btn.onclick = () => {
+          saved.set(key, { ...saved.get(key), ...options });
+          draw();
+          sync();
+        };
+      }
+    }
     if (key === 'comments') {
       const change = create(get('help'), 'button', 'btn', 'К настройкам комментариев');
       change.type = 'button';

@@ -131,9 +131,10 @@ final class Generator
                 <section class="panel setgrp">
                   <div class="panel__h"><h2 data-helper-title></h2></div>
                   <div class="bp-pad" data-helper-help></div>
+                  <div class="bp-actions bp-pad" data-helper-presets></div>
                   <div class="srows" data-helper-fields></div>
                 </section>
-                <section class="panel bp-pad">
+                <section class="panel bp-pad bp-helper-output">
                   <label><b>Код для шаблона Fenom</b><textarea class="form-control" readonly rows="4" dir="ltr" data-code></textarea></label>
                   <p data-helper-hint></p>
                   <div class="bp-actions">
@@ -164,6 +165,7 @@ final class Generator
             <div role="status" data-status></div>
           </div>
           <div data-pane="result" hidden>
+          <button type="button" class="btn" data-edit>Изменить параметры</button>
           <div class="panel bp-pad"><label><input type="checkbox" class="switch" data-test-cache> Проверить с кешированием</label>
           <small>Отдельный кеш администратора. Нажмите «Обновить» повторно для проверки попадания.</small></div>
           <details class="panel bp-pad"><summary>Контекст предпросмотра</summary>
@@ -175,9 +177,10 @@ final class Generator
             <details><summary>Исходный HTML</summary><pre data-source></pre></details>
             <details data-diagnostics>
               <summary>Диагностика</summary>
+              <div data-timings></div>
+              <div data-cache-info></div>
               <div data-sql></div>
-              <h4>Показатели блока</h4>
-              <pre data-metrics></pre>
+              <details><summary>Исходные данные JSON</summary><pre data-metrics></pre></details>
             </details>
           </section>
           </div>

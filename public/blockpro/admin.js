@@ -1192,6 +1192,128 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     for (const k of pickers.keys()) syncPicker(k);
     update();
   }
+  // Local to this editor. Never persist URLs, filters or article context to shared storage.
+  let recent = [];
+  function track(line) {
+    if (line && line !== '{include file="' + path + '"}')
+      recent = [line, ...recent.filter((item) => item !== line)].slice(0, 5);
+  }
+  function openImport(trigger) {
+    const popup = node(root, 'div');
+    node(popup, 'p', 'Загрузка заменит текущие параметры и контекст предпросмотра.');
+    const input = node(popup, 'textarea');
+    input.className = 'form-control';
+    input.rows = 5;
+    input.dir = 'ltr';
+    input.setAttribute('aria-label', 'Загрузить строку');
+    const info = node(popup, 'p');
+    info.setAttribute('role', 'status');
+    function inspect() {
+      try {
+        const { values, conditions } = parseLine(input.value.trim());
+        info.textContent =
+          'Параметры: ' +
+          ([...values.keys()].join(', ') || 'по умолчанию') +
+          '. Условий: ' +
+          conditions.length;
+        return true;
+      } catch (error) {
+        info.textContent = error.message;
+        return false;
+      }
+    }
+    input.oninput = inspect;
+    if (recent.length) {
+      const list = node(popup, 'details');
+      node(list, 'summary', 'Последние строки в этой вкладке');
+      for (const item of recent)
+        jump(list, item, () => {
+          input.value = item;
+          inspect();
+          input.focus();
+        }).style.cssText = 'max-width:100%;white-space:normal;overflow-wrap:anywhere;height:auto';
+      jump(list, 'Очистить историю', () => {
+        recent = [];
+        list.remove();
+      });
+    }
+    const destroy = () => {
+      owner.cleanups.delete(destroy);
+      window.DLEdialog(popup, 'destroy');
+      popup.remove();
+    };
+    owner.cleanups.add(destroy);
+    const close = () => window.DLEdialog(popup, 'close');
+    window.DLEdialog(popup, {
+      title: 'Загрузить строку',
+      width: 640,
+      buttons: [
+        { text: 'Отмена', click: close },
+        {
+          text: 'Загрузить',
+          click: () => {
+            if (!inspect()) return;
+            track(get('line').value);
+            restore(input.value.trim());
+            forget();
+            track(get('line').value);
+            show('params', 'basic', 'replace');
+            close();
+          },
+        },
+      ],
+      close: () => {
+        destroy();
+        trigger.focus();
+      },
+    });
+    input.focus();
+  }
+  function metricsTable(target, title, entries) {
+    target.replaceChildren();
+    node(target, 'h4', title);
+    const table = node(target, 'table');
+    table.className = 'table';
+    for (const [name, value] of entries) {
+      if (value == null || typeof value === 'object') continue;
+      const tr = node(table, 'tr');
+      node(tr, 'th', name).scope = 'row';
+      node(tr, 'td', String(value));
+    }
+  }
+  function diagnostics({ ms = {}, cache = {} }) {
+    const phases = { context: 'Контекст', selection: 'Выборка ID', data: 'Данные', fenom: 'Шаблон Fenom' };
+    metricsTable(
+      get('timings'),
+      'Время выполнения',
+      Object.entries(ms)
+        .filter(([, v]) => typeof v === 'number')
+        .map(([key, v]) => [phases[key] || key, v + ' мс']),
+    );
+    metricsTable(get('cache-info'), 'Кеш ID', [
+      [
+        'Состояние',
+        { hit: 'Попадание', miss: 'Промах', bypass: 'Пропущен', stale: 'Предыдущая версия' }[cache.status] ||
+          cache.status,
+      ],
+      ['Очистка на сайте', cfg.smartCache ? 'Умная' : 'Штатная DLE'],
+      [
+        'Срок хранения',
+        cache.ttl === null
+          ? 'Без ограничения'
+          : cache.ttl === 0
+            ? 'Отключён'
+            : cache.ttl === undefined
+              ? null
+              : cache.ttl + ' с',
+      ],
+      ['Версия', cache.version],
+      ['ID в кеше', cache.cachedIds],
+      ['Осталось, с', cache.remaining],
+      ['Причина', cache.reason],
+    ]);
+  }
+  get('edit').onclick = () => show('params', section, 'push');
   owner.listen(root, 'input', (event) => {
     if (
       event.target.matches('input[data-key],input[data-sort-field],.bp-condition input,[data-context] input')
@@ -1246,30 +1368,12 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
         event.target.parentNode.remove();
         update();
       }
-      if (action === 'import') {
-        window.DLEprompt(
-          'Вставьте строку подключения',
-          '',
-          'Загрузить строку',
-          (line) => {
-            if (owner.dead) return;
-            try {
-              restore(line);
-              forget();
-              show('params', 'basic', 'replace');
-            } catch (error) {
-              status.textContent = error.message;
-            }
-          },
-          false,
-          'Загрузить',
-          event.target,
-        );
-      }
+      if (action === 'import') openImport(event.target);
       if (action === 'copy') {
         get('line').select();
         if (navigator.clipboard) await navigator.clipboard.writeText(get('line').value);
         else if (!document.execCommand('copy')) throw Error('Скопируйте выделенную строку вручную');
+        track(get('line').value);
         status.textContent = 'Строка скопирована';
       }
       if (action !== 'preview' || !get('line').value || pending === revision) return;
@@ -1344,6 +1448,8 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
         get('source').textContent = r.renderedHtml;
         get('view').innerHTML = r.displayHtml;
         renderQueries(r.sql ?? []);
+        diagnostics(r.metrics);
+        track(get('line').value);
         get('metrics').textContent = JSON.stringify(r.metrics, null, 2);
         get('result').hidden = false;
         status.textContent = r.renderedHtml ? 'Предпросмотр обновлён' : 'Шаблон вернул пустой HTML';

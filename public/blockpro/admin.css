@@ -262,3 +262,36 @@
 .bp-editor [data-calendar] .bp-days {
   flex-wrap: wrap;
 }
+
+.bp-editor [data-pane='result'] [data-edit] {
+  margin-bottom: var(--sp-3);
+}
+.bp-editor [data-cache-info] td {
+  overflow-wrap: anywhere;
+}
+.bp-editor [data-helper-presets] {
+  padding-top: 0;
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .bp-editor .bp-helper-output {
+    position: sticky;
+    bottom: 0;
+    align-self: start;
+    z-index: 2;
+    max-height: 40vh;
+    overflow: auto;
+  }
+}
+@media (min-width: 1450px) {
+  .bp-editor [data-pane='helpers'] .setbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sp-3);
+  }
+  .bp-editor .bp-helper-output {
+    top: 8rem;
+    bottom: auto;
+    max-height: calc(100vh - 10rem);
+  }
+}

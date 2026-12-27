@@ -22,7 +22,17 @@ try {
           return true;
         },
       };
-      window.DLEprompt = (text, value, title, callback) => callback(prompt(text, value));
+      window.DLEdialog = (el, options) => {
+        if (options === 'close') return el.closeDialog();
+        if (options === 'destroy') return;
+        el.closeDialog = options.close;
+        for (const item of options.buttons) {
+          const btn = document.createElement('button');
+          btn.textContent = item.text;
+          btn.onclick = item.click;
+          el.append(btn);
+        }
+      };
       window.calls = 0;
       window.DLEWorkspace = {
         register: (mod, init) =>
@@ -89,8 +99,14 @@ try {
   assert.ok(await page.locator('[data-output]').isHidden());
   await page.click('[data-tab-name=params]');
   async function restore(query) {
-    page.once('dialog', (d) => d.accept('{include file="engine/modules/blockpro.php?' + query + '"}'));
     await page.click('[data-act="import"]');
+    await page.fill(
+      'textarea[aria-label="Загрузить строку"]',
+      '{include file="engine/modules/blockpro.php?' + query + '"}',
+    );
+    await page.getByRole('button', { name: 'Загрузить', exact: true }).click();
+    const cancel = page.getByRole('button', { name: 'Отмена', exact: true });
+    if (await cancel.count()) await cancel.click();
   }
   await restore('ids=42,7,10-12&sort=ids&where[]=!xf:poster:exist&any[]=title:contains:Тест');
   const good = await line.inputValue();

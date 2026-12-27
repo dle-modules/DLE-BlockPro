@@ -72,7 +72,7 @@ try {
   const load = async (query) => {
     await click('import');
     await p
-      .locator('input[aria-label="Загрузить строку"]')
+      .locator('textarea[aria-label="Загрузить строку"]')
       .fill('{include file="engine/modules/blockpro.php?' + query + '"}');
     await p.getByRole('button', { name: 'Загрузить', exact: true }).click();
   };
@@ -89,6 +89,21 @@ try {
     return (await response.json()).payload;
   };
   await bp.locator('[data-key=limit]').waitFor();
+  await p.setViewportSize({ width: 1280, height: 720 });
+  const dock = await bp.locator('[data-act=copy]').boundingBox();
+  assert.ok(dock.y + dock.height <= 720, JSON.stringify(dock));
+  await bp.locator('[data-tab-name=settings]').click();
+  const toggle = bp.locator('[data-settings] input');
+  const saveMode = bp.locator('[data-settings] button');
+  for (const enabled of [false, true]) {
+    await toggle.setChecked(enabled);
+    assert.ok(await saveMode.isEnabled());
+    await saveMode.click();
+    await bp.locator('[data-settings] small').filter({ hasText: 'Режим сохранён' }).waitFor();
+    assert.equal(await toggle.isChecked(), enabled);
+  }
+  await bp.locator('[data-tab-name=params]').click();
+  await p.setViewportSize({ width: 1280, height: 840 });
   await bp.locator('[data-key=sort]').selectOption('ids');
   assert.equal(await bp.locator('[data-act=copy]').isDisabled(), true);
   assert.equal(await line.inputValue(), '');
@@ -99,7 +114,9 @@ try {
   assert.equal(firstPreview.sql.length, firstPreview.metrics.queries);
   assert.ok(firstPreview.sql.length > 0);
   const diagnostics = bp.locator('[data-diagnostics]');
-  await diagnostics.locator('summary').click();
+  await diagnostics.locator(':scope > summary').click();
+  assert.match(await bp.locator('[data-timings]').innerText(), /Fenom/);
+  assert.match(await bp.locator('[data-cache-info]').innerText(), /Пропущен/);
   const statements = diagnostics.locator('[data-sql] pre');
   assert.deepEqual(
     await statements.allTextContents(),
@@ -121,7 +138,7 @@ try {
     (await p.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n'),
     firstPreview.sql[0].query.replaceAll('\r\n', '\n'),
   );
-  await diagnostics.locator('summary').click();
+  await diagnostics.locator(':scope > summary').click();
   const context = bp.locator('[data-pane=result] > details');
   assert.ok((await context.boundingBox()).height < 80);
   await context.locator('summary').click();
@@ -147,6 +164,10 @@ try {
     assert.equal(await hp.locator('[data-code]').inputValue(), r.code);
     return r;
   };
+  await hp.getByRole('button', { name: 'Из полной новости', exact: true }).click();
+  assert.equal(await settings('source').inputValue(), 'full');
+  await runHelper();
+  await hp.locator('[data-helper-reset]').click();
   const names = await hp.locator('[data-helper]').evaluateAll((a) => a.map((e) => e.dataset.helper));
   assert.equal(names.length, 12);
   const fragments = [];
@@ -309,6 +330,7 @@ try {
   const oldLine = await line.inputValue(),
     oldUrl = p.url();
   await load('where[]=xf:price:item:50');
+  await p.locator('textarea[aria-label="Загрузить строку"]').press('Escape');
   assert.equal(await line.inputValue(), oldLine);
   assert.equal(p.url(), oldUrl);
   await load('to=31-12-9999');
