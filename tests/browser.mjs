@@ -60,6 +60,25 @@ try {
   await page.fill('[data-key="limit"]', '5');
   await page.selectOption('[data-key="sort"]', 'date');
   assert.equal(await line.inputValue(), '{include file="engine/modules/blockpro.php?limit=5&sort=date"}');
+  assert.equal(await page.locator('[data-summary] span').count(),2);
+  await page.click('[data-section=modified]');
+  assert.equal(await page.locator('[data-param]:visible').count(),2);
+  await page.click('[data-revert=limit]');
+  assert.doesNotMatch(await line.inputValue(),/limit/);
+  await page.click('[data-undo]');
+  assert.match(await line.inputValue(),/limit=5/);
+  await page.fill('[data-search]','закреп');
+  assert.ok(await page.locator('[data-key=fixed]').isVisible());
+  await page.click('[data-section=all]');
+  await page.click('[data-reset-group=basic]');
+  assert.doesNotMatch(await line.inputValue(),/sort/);
+  await page.click('[data-act=add]');
+  assert.ok(await page.locator('[data-act=copy]').isDisabled());
+  assert.doesNotMatch(await line.inputValue(),/where/);
+  await page.click('[data-act=remove]');
+  await page.click('[data-tab-name=settings]');
+  assert.ok(await page.locator('[data-output]').isHidden());
+  await page.click('[data-tab-name=params]');
   async function restore(query) {
     page.once('dialog', (d) => d.accept('{include file="engine/modules/blockpro.php?' + query + '"}'));
     await page.click('[data-act="import"]');

@@ -113,10 +113,15 @@ final class Generator
             <button type="button" class="btn" data-tab-name="params">Параметры</button>
             <button type="button" class="btn" data-tab-name="result">Результат</button>
             <button type="button" class="btn" data-tab-name="helpers">Хелперы</button>
+            <button type="button" class="btn" data-tab-name="settings">Настройки</button>
             <a class="btn" href="https://blockpro.ru/" target="_blank" rel="noopener noreferrer">Документация</a>
           </nav>
+          <section class="panel setgrp" data-pane="settings" hidden>
+            <div class="panel__h"><h2>Настройки всех блоков сайта</h2></div>
+            <div class="srows" data-settings></div>
+          </section>
           <div class="setwrap" data-pane="params">
-            <aside class="setnav panel"><nav class="sidenav" aria-label="Разделы параметров" data-menu></nav></aside>
+            <aside class="setnav panel"><div class="bp-pad"><input type="search" class="form-control" data-search aria-label="Поиск параметров" placeholder="Поиск параметров"></div><nav class="sidenav" aria-label="Разделы параметров" data-menu></nav></aside>
             <div class="setbody article-form" data-fields></div>
           </div>
           <div data-pane="helpers" hidden>
@@ -148,10 +153,11 @@ final class Generator
           <div role="alert" data-warning></div>
           <div class="panel bp-pad" data-output>
             <label><b>Строка подключения</b><textarea class="form-control" readonly rows="2" dir="ltr" data-line></textarea></label>
-            <p data-summary></p>
+            <div class="bp-actions" data-summary></div>
+            <button class="btn" type="button" data-undo hidden>Отменить сброс</button>
             <div class="bp-actions">
               <button type="button" class="btn" data-act="import">Загрузить строку</button>
-              <button type="button" class="btn" data-act="reset">Сбросить</button>
+              <button type="button" class="btn" data-act="reset">Сбросить всё</button>
               <button type="button" class="btn" data-act="copy">Скопировать</button>
               <button type="button" class="btn btn--primary" data-act="preview">Предпросмотр</button>
             </div>
