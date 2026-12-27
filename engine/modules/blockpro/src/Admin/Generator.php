@@ -131,6 +131,20 @@ final class Generator
             <div class="panel__h"><h2>Настройки всех блоков сайта</h2></div>
             <div class="srows" data-settings></div>
           </section>
+          <div role="alert" data-warning></div>
+          <div class="panel bp-pad" data-output>
+            <div class="bp-actions bp-output-head"><b>Строка подключения</b>
+              <button class="btn" type="button" data-fold aria-expanded="true">Свернуть строку</button>
+            <button class="btn" type="button" data-undo hidden>Отменить сброс</button>
+              <button type="button" class="btn" data-act="import">Загрузить строку</button>
+              <button type="button" class="btn" data-act="reset">Сбросить всё</button>
+              <button type="button" class="btn" data-act="copy">Скопировать</button>
+              <button type="button" class="btn btn--primary" data-act="preview">Предпросмотр</button>
+            </div>
+            <textarea aria-label="Строка подключения" class="form-control" readonly rows="2" dir="ltr" data-line></textarea>
+            <div class="bp-actions" data-summary></div>
+            <div role="status" data-status></div>
+          </div>
           <div class="setwrap" data-pane="params">
             <aside class="setnav panel"><div class="bp-pad"><input type="search" class="form-control" data-search aria-label="Поиск параметров" placeholder="Поиск параметров"></div><nav class="sidenav" aria-label="Разделы параметров" data-menu></nav></aside>
             <div class="setbody article-form" data-fields></div>
@@ -138,7 +152,7 @@ final class Generator
           <div data-pane="helpers" hidden>
             <div class="setwrap">
               <aside class="setnav panel"><nav class="sidenav" aria-label="Хелперы" data-helper-menu></nav></aside>
-              <div class="setbody article-form">
+              <div class="setbody article-form"><div class="bp-helper-layout">
                 <section class="panel setgrp">
                   <div class="panel__h"><h2 data-helper-title></h2></div>
                   <div class="bp-pad" data-helper-help></div>
@@ -159,26 +173,12 @@ final class Generator
                     <details><summary>Исходный HTML</summary><pre data-helper-source></pre></details>
                   </div>
                 </section>
-              </div>
+              </div></div>
             </div>
-          </div>
-          <div role="alert" data-warning></div>
-          <div class="panel bp-pad" data-output>
-            <button class="btn" type="button" data-fold aria-expanded="true">Свернуть строку</button>
-            <label><b>Строка подключения</b><textarea class="form-control" readonly rows="2" dir="ltr" data-line></textarea></label>
-            <div class="bp-actions" data-summary></div>
-            <button class="btn" type="button" data-undo hidden>Отменить сброс</button>
-            <div class="bp-actions">
-              <button type="button" class="btn" data-act="import">Загрузить строку</button>
-              <button type="button" class="btn" data-act="reset">Сбросить всё</button>
-              <button type="button" class="btn" data-act="copy">Скопировать</button>
-              <button type="button" class="btn btn--primary" data-act="preview">Предпросмотр</button>
-            </div>
-            <div role="status" data-status></div>
           </div>
           <div data-pane="result" hidden>
-          <button type="button" class="btn" data-widget-open>Создать виджет</button>
-          <button type="button" class="btn" data-edit>Изменить параметры</button>
+          <div class="bp-actions"><button type="button" class="btn" data-widget-open>Создать виджет</button>
+          <button type="button" class="btn" data-edit>Изменить параметры</button></div>
           <div class="panel bp-pad"><label><input type="checkbox" class="switch" data-test-cache> Проверить с кешированием</label>
           <small>Отдельный кеш администратора. Нажмите «Обновить» повторно для проверки попадания.</small></div>
           <details class="panel bp-pad"><summary>Контекст предпросмотра</summary>

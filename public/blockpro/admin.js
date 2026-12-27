@@ -366,10 +366,12 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
       row.className = 'srow';
       const desc = node(row, 'div');
       desc.className = 'srow__t';
-      const titleLabel = node(desc, 'label', labels[k] + ' (' + k + ')');
+      const heading = node(desc, 'div');
+      heading.className = 'bp-label';
+      const titleLabel = node(heading, 'label', labels[k] + ' (' + k + ')');
       titleLabel.htmlFor = prefix + k;
       row.dataset.param = k;
-      const revert = jump(desc, '↶', () => resetKeys(id, k));
+      const revert = jump(heading, '↶', () => resetKeys(id, k));
       revert.dataset.revert = k;
       revert.setAttribute('aria-label', 'Сбросить ' + labels[k]);
       const hint = node(desc, 'small', (hints[k] || 'Исключаемые значения через запятую.') + ' ');
@@ -460,20 +462,6 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
   for (const k of ['ids', 'categories', 'authors', 'tags', 'symbols']) {
     const label = node(get('context'), 'label', (k === 'ids' ? 'ID новости' : labels[k]) + ' (' + k + ')');
     context.set(k, node(label, 'input'));
-  }
-  // Keep the original controls and their DLE bindings when switching views.
-  for (const [first, second] of [
-    ['limit', 'offset'],
-    ['sort', 'order'],
-    ['days', 'dayCount'],
-    ['from', 'to'],
-  ]) {
-    const left = fields.get(first).closest('.srow'),
-      right = fields.get(second).closest('.srow');
-    const pair = document.createElement('div');
-    pair.className = 'bp-pair';
-    left.before(pair);
-    pair.append(left, right);
   }
   for (const [k, text] of Object.entries({
     sort: 'Для цены и года выбирайте числовое допполе, для фамилии — текстовое. Пустые значения можно исключить условием «Заполнено».',
@@ -804,7 +792,6 @@ DLEWorkspace.register('blockpro', (owner, cfg) => {
     }
     search.value = '';
     filterView();
-    get('output').classList.toggle('bp-dock', tab === 'params');
 
     root.querySelector('[data-act=preview]').textContent = tab === 'result' ? 'Обновить' : 'Предпросмотр';
     helpers.activate(tab === 'helpers');

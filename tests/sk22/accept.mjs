@@ -90,6 +90,32 @@ try {
   };
   await bp.locator('[data-key=limit]').waitFor();
   await p.setViewportSize({ width: 1280, height: 720 });
+  const noOverlap = async (left, right) => {
+    const a = await left.boundingBox(),
+      b = await right.boundingBox();
+    assert.ok(
+      a.y + a.height <= b.y + 1 ||
+        b.y + b.height <= a.y + 1 ||
+        a.x + a.width <= b.x + 1 ||
+        b.x + b.width <= a.x + 1,
+      JSON.stringify([a, b]),
+    );
+  };
+  for (const width of [360, 1280, 1600]) {
+    await p.setViewportSize({ width, height: 720 });
+    await noOverlap(bp.locator('[data-output]'), bp.locator('[data-pane=params]'));
+    await p.screenshot({ path: 'dist/check-output-' + width + '.png' });
+    await bp.locator('[data-param=sort] summary').click();
+    await noOverlap(bp.locator('[data-param=sort]'), bp.locator('[data-param=order]'));
+    await p.screenshot({ path: 'dist/check-params-' + width + '.png' });
+    await bp.locator('[data-param=sort] summary').click();
+    await bp.locator('[data-tab-name=helpers]').click();
+    await noOverlap(bp.locator('[data-helper-fields]'), bp.locator('.bp-helper-output'));
+    await bp.locator('[data-helper-copy]:enabled').waitFor();
+    await p.screenshot({ path: 'dist/check-helper-' + width + '.png' });
+    await bp.locator('[data-tab-name=params]').click();
+  }
+  await p.setViewportSize({ width: 1280, height: 720 });
   const dock = await bp.locator('[data-act=copy]').boundingBox();
   assert.ok(dock.y + dock.height <= 720, JSON.stringify(dock));
   await bp.locator('[data-fold]').click();
