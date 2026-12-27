@@ -1,0 +1,17 @@
+{
+  "name": "blockpro/module",
+  "require": {
+    "php": ">=8.2",
+    "ext-tokenizer": "*",
+    "ext-mbstring": "*",
+    "fenom/fenom": "3.1.1"
+  },
+  "autoload": {
+    "psr-4": {
+      "BlockPro\\": "src/"
+    }
+  },
+  "config": {
+    "prepend-autoloader": false
+  }
+}

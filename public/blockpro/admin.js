@@ -1,0 +1,1117 @@
+DLEWorkspace.register('blockpro', (owner, cfg) => {
+  const root = owner.root.querySelector('.bp-editor');
+  const get = (name) => root.querySelector('[data-' + name + ']');
+  const status = get('status');
+  const fields = new Map(),
+    context = new Map();
+  const labels = {
+    template: 'Шаблон',
+    limit: 'Количество',
+    sort: 'Сортировка',
+    order: 'Направление',
+    categories: 'Категории',
+    subCategories: 'С подкатегориями',
+    categoryMode: 'Совпадение',
+    excludeCategories: 'Исключить категории',
+    excludeSubCategories: 'Исключить подкатегории',
+    ids: 'Публикации',
+    excludeIds: 'Исключить публикации',
+    offset: 'Пропустить',
+    fixed: 'Закреплённые',
+    main: 'На главной',
+    authors: 'Авторы',
+    excludeAuthors: 'Исключить авторов',
+    tags: 'Теги',
+    excludeTags: 'Исключить теги',
+    symbols: 'Символы',
+    excludeSymbols: 'Исключить символы',
+    days: 'Количество дней',
+    period: 'Период',
+    from: 'С даты',
+    to: 'По дату',
+    related: 'Режим вывода похожих новостей',
+    future: 'Режим афиши',
+    dayCount: 'Длина интервала',
+    comments: 'Комментарии',
+    countMode: 'Подсчёт публикаций',
+    nav: 'Навигация',
+    page: 'Страница',
+    ttl: 'Кеш ID в секундах',
+  };
+  const names = {
+    id: 'ID публикации',
+    xf: 'Допполе (текст)',
+    xfnum: 'Допполе (число)',
+    top: 'Топ',
+    date: 'По дате',
+    asc: 'По возрастанию',
+    desc: 'По убыванию',
+    any: 'Любые',
+    only: 'Только',
+    without: 'Без них',
+    first: 'Сначала',
+    all: 'Все',
+    today: 'Сегодня',
+    yesterday: 'Вчера',
+    auto: 'Точное количество',
+    limited: 'Только доступные страницы',
+    pages: 'Номера страниц',
+    more: 'Показать ещё',
+    infinite: 'Прокрутка',
+    0: 'Нет',
+    1: 'Да',
+    random: 'Случайно',
+    rating: 'Рейтинг',
+    views: 'Просмотры',
+    votes: 'Голоса',
+    comments: 'Комментарии',
+    title: 'Заголовок',
+    author: 'Автор',
+    symbol: 'Символ',
+    ids: 'Порядок ID',
+    editdate: 'Дата правки',
+    download: 'Скачивания',
+    hit: 'Популярность',
+  };
+  const groups = {
+    basic: ['Основные параметры', 'template limit offset sort order'],
+    modes: ['Режимы вывода', 'related future comments'],
+    dates: ['Период публикации', 'days dayCount period from to'],
+    categories: ['Категории', 'categories categoryMode subCategories excludeCategories excludeSubCategories'],
+    posts: ['Публикации', 'ids excludeIds fixed main'],
+    authors: ['Авторы и теги', 'authors excludeAuthors tags excludeTags symbols excludeSymbols'],
+    filters: ['Условия и допполя', ''],
+    navigation: ['Навигация', 'nav page countMode'],
+    cache: ['Кеширование', 'ttl'],
+  };
+  const hints = {
+    template: 'Файл из папки blockpro. Шаблон темы имеет приоритет.',
+    limit: 'От 1 до 50 публикаций. Для вывода комментариев выберите 1.',
+    offset: 'Сколько публикаций пропустить в начале выборки (до 5000).',
+    sort: 'Топ учитывает рейтинг, комментарии и просмотры. Для сортировки по допполю выберите тип сравнения и поле.',
+    order: 'Направление сортировки публикаций.',
+    related: 'ID исходной новости или this. Заменяет сортировку и список ID.',
+    comments: 'До 50 комментариев. Доступно для одной публикации.',
+    future:
+      'Показывать только новости с будущей датой. В разделе «Период публикации» дни отсчитываются вперёд. Действуют права доступа DLE.',
+    days: 'От 1 до 3650 суток назад или вперёд в режиме афиши. Очистите для выбора дат.',
+    dayCount: 'Число календарных дней у дальней границы периода. Не больше значения days.',
+    period: 'Сегодня или вчера. Очистите для ввода диапазона.',
+    from: 'Первый день включительно.',
+    to: 'Последний день включительно.',
+    categories: 'Выберите категории или задайте ID, диапазон 2-5 либо this.',
+    categoryMode: 'Любая из выбранных, все сразу или только одна категория.',
+    subCategories: 'Расширить выборку дочерними категориями.',
+    excludeCategories: 'Исключить категории по ID или текущую через this.',
+    excludeSubCategories: 'Исключить также дочерние категории.',
+    ids: 'Например, 5,8,11-15 или this. До 100 публикаций.',
+    excludeIds: 'Список исключений, например 7,12-16.',
+    fixed: 'Учитывать закрепление при отборе или сортировке.',
+    main: 'Отбор по разрешению на вывод на главной странице.',
+    authors: 'Логины через запятую или this для текущего автора.',
+    tags: 'Теги через запятую или this для текущего тега.',
+    symbols: 'Символы каталога через запятую или this.',
+    countMode:
+      'В ограниченном режиме доступны до 100 страниц. Если публикаций больше, total останется пустым.',
+    nav: 'Выберите способ перехода между страницами. Для случайной сортировки недоступно.',
+    page: 'Стартовая страница от 1 до 100.',
+    ttl: 'Срок хранения списка ID в секундах. Пустое поле — без ограничения срока до очистки кеша DLE. 0 отключает кеш. Максимум 3600 секунд. Все страницы используют одну версию списка ID.',
+  };
+  const pickers = new Map();
+  function syncPicker(k) {
+    const picker = pickers.get(k);
+    if (!picker) return;
+    const ids = fields
+      .get(k)
+      .value.split(',')
+      .map((v) => v.trim());
+    for (const option of picker.options) option.selected = ids.includes(option.value);
+    window.DLEmultiSelect(picker, 'refresh');
+  }
+  function node(parent, tag, text = '') {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (tag === 'input') el.className = 'form-control';
+    if (tag === 'select') {
+      el.className = 'uniform';
+      el.dataset.dleSelect = 'single';
+    }
+    if (tag === 'button') {
+      el.className = 'btn';
+      el.type = 'button';
+    }
+    parent.append(el);
+    return el;
+  }
+  function select(parent, items) {
+    const el = node(parent, 'select');
+    for (const value of items) el.add(new Option(names[value] || value || '-', value));
+    return el;
+  }
+  function renderQueries(queries) {
+    const list = get('sql');
+    list.replaceChildren();
+    const total = queries.reduce((sum, entry) => sum + entry.ms, 0);
+    node(list, 'h4', 'SQL-запросы (' + queries.length + ') · ' + total.toFixed(3) + ' мс');
+    queries.forEach(({ query, ms, plan }, i) => {
+      const header = node(list, 'div');
+      header.className = 'bp-actions';
+      node(header, 'strong', 'Запрос ' + (i + 1) + ' · ' + ms.toFixed(3) + ' мс');
+      if (navigator.clipboard) {
+        const copy = node(header, 'button', 'Скопировать SQL');
+        copy.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(query);
+            copy.textContent = 'Скопировано';
+          } catch {
+            copy.textContent = 'Скопируйте запрос вручную';
+          }
+        });
+      }
+      node(list, 'pre', query);
+      if (!Array.isArray(plan)) return;
+      const toggle = node(header, 'button', 'Показать план SQL-запроса');
+      const panel = node(list, 'div');
+      panel.id = prefix + 'plan-' + i;
+      panel.hidden = true;
+      panel.className = 'bp-plan';
+      toggle.setAttribute('aria-controls', panel.id);
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute('aria-expanded', String(!panel.hidden));
+        toggle.textContent = panel.hidden ? 'Показать план SQL-запроса' : 'Скрыть план SQL-запроса';
+      });
+      if (!plan.length) {
+        node(panel, 'p', 'Сервер не вернул план выполнения.');
+        return;
+      }
+      const table = node(panel, 'table');
+      table.className = 'table';
+      node(table, 'caption', 'EXPLAIN · Запрос ' + (i + 1) + '. Строки — оценка оптимизатора.');
+      const head = node(node(table, 'thead'), 'tr');
+      const columns = {
+        id: 'ID',
+        select_type: 'Выборка',
+        table: 'Таблица',
+        type: 'Доступ',
+        key: 'Индекс',
+        rows: 'Строки',
+        Extra: 'Операции',
+        possible_keys: 'Доступные индексы',
+        ref: 'Связь',
+        key_len: 'Длина ключа',
+      };
+      for (const title of Object.values(columns)) node(head, 'th', title).scope = 'col';
+      const body = node(table, 'tbody');
+      for (const item of plan) {
+        const tr = node(body, 'tr');
+        for (const key of Object.keys(columns)) node(tr, 'td', item[key] ?? '—');
+      }
+    });
+  }
+  const initial = (k) => String(cfg.defaults[k] || '');
+  const prefix = 'bp-' + Math.random().toString(36).slice(2);
+  const captions = {
+    fixed: ['Показывать вместе с обычными', 'Только закреплённые', 'Только обычные', 'Вначале закреплённые'],
+    main: [
+      'Показывать все',
+      'Показывать только опубликованные на главной',
+      'Показывать только неопубликованные на главной',
+    ],
+  };
+  const filterLabels = {
+    title: 'Заголовок',
+    author: 'Автор',
+    tag: 'Тег',
+    symbol: 'Символ',
+    story: 'Краткая новость',
+    fullStory: 'Полная новость',
+    views: 'Просмотры',
+    rating: 'Рейтинг',
+    comments: 'Комментарии',
+    votes: 'Голоса',
+    user: 'ID автора',
+    fixed: 'Закрепление',
+    main: 'На главной',
+    allowComments: 'Разрешены комментарии',
+    allowRate: 'Разрешена оценка',
+    noIndex: 'Запрет индексации',
+  };
+  const xfields = cfg.xfields.filter((field) =>
+    ['text', 'textarea', 'select', 'yesorno', 'datetime'].includes(field.type),
+  );
+  function fieldSelect(parent, list, prefix = '') {
+    const el = select(parent, []);
+    for (const { name, label } of list)
+      el.add(new Option(label ? label + ' (' + name + ')' : name, prefix + name));
+    return el;
+  }
+  function choose(el, value) {
+    if (value && !Array.from(el.options).some((o) => o.value === value))
+      el.add(new Option(value + ' (недоступно)', value));
+    el.value = value;
+  }
+  const counters = new Map();
+  const tokens = new Set();
+  for (const [id, [title, keys]] of Object.entries(groups)) {
+    const link = node(get('menu'), 'a');
+    node(link, 'span', title);
+    const count = node(link, 'span', '0');
+    count.className = 'bp-count';
+    counters.set(id, count);
+    link.href = '#' + prefix + id;
+    link.dataset.section = id;
+    const box = node(get('fields'), 'section');
+    box.className = 'panel setgrp';
+    box.id = prefix + id;
+    box.dataset.group = id;
+    node(node(box, 'div'), 'h2', title).parentNode.className = 'panel__h';
+    const grid = node(box, 'div');
+    grid.className = 'srows';
+    if (id === 'cache' && typeof cfg.smartCache === 'boolean') {
+      const row = node(grid, 'div');
+      row.className = 'srow';
+      const desc = node(row, 'div');
+      desc.className = 'srow__t';
+      const label = node(desc, 'label', 'Умная очистка кеша ID');
+      const field = node(row, 'div');
+      field.className = 'srow__f';
+      const toggle = node(field, 'input');
+      toggle.id = label.htmlFor = prefix + 'smart-cache';
+      toggle.type = 'checkbox';
+      toggle.className = 'switch';
+      toggle.checked = cfg.smartCache;
+      toggle.disabled = !cfg.cacheIntegration;
+      const hint = node(
+        desc,
+        'small',
+        cfg.cacheIntegration
+          ? 'Для всех блоков сайта. Изменение сразу очистит кеш ID BlockPro. В строку подключения не входит.'
+          : 'Действует штатная очистка DLE. Проверьте установку XML-плагина.',
+      );
+      owner.listen(toggle, 'change', async () => {
+        const enabled = toggle.checked;
+        toggle.disabled = true;
+        try {
+          const result = await owner.request(new URL('?mod=blockpro', owner.url).href, {
+            method: 'POST',
+            body: new URLSearchParams({
+              action: 'cachemode',
+              mode: enabled ? 'smart' : 'native',
+              user_hash: window.dle_login_hash,
+            }),
+          });
+          if (result?.status !== 'success' || result.payload.smart !== enabled)
+            throw Error(result?.payload?.message || 'Не удалось сохранить режим');
+          hint.textContent = 'Режим сохранён для всех блоков сайта. Кеш ID BlockPro очищен.';
+          get('result').hidden = true;
+        } catch (error) {
+          toggle.checked = !enabled;
+          hint.textContent = error.message;
+        } finally {
+          toggle.disabled = false;
+        }
+      });
+    }
+    for (const k of keys.split(' ').filter(Boolean)) {
+      const row = node(grid, 'div');
+      row.className = 'srow';
+      const desc = node(row, 'div');
+      desc.className = 'srow__t';
+      const titleLabel = node(desc, 'label', labels[k] + ' (' + k + ')');
+      titleLabel.htmlFor = prefix + k;
+      const hint = node(desc, 'small', (hints[k] || 'Исключаемые значения через запятую.') + ' ');
+      hint.id = prefix + k + '-hint';
+
+      const label = node(row, 'div');
+      label.className = 'srow__f';
+      const toggle = ['subCategories', 'excludeSubCategories', 'future'].includes(k);
+      const choices = toggle ? null : k === 'sort' ? [...cfg.sorts, 'xf', 'xfnum'] : cfg.choices[k];
+      const el = choices
+        ? select(label, choices)
+        : k === 'template'
+          ? select(label, [])
+          : node(label, 'input');
+      if (toggle) {
+        el.type = 'checkbox';
+        el.className = 'switch';
+      }
+      if (captions[k]) Array.from(el.options).forEach((option, i) => (option.text = captions[k][i]));
+      if (k === 'template') for (const name of Object.keys(cfg.templates)) el.add(new Option(name, name));
+      if (k === 'sort') {
+        const wrap = node(label, 'div');
+        wrap.dataset.sortWrap = '';
+        const name = fieldSelect(wrap, xfields);
+        name.dataset.sortField = '';
+        name.setAttribute('aria-label', 'Допполе сортировки');
+        if (!xfields.length) {
+          for (const opt of el.options) if (['xf', 'xfnum'].includes(opt.value)) opt.disabled = true;
+          node(label, 'small', 'В DLE нет доступных допполей для сортировки.');
+        }
+      }
+      if (k === 'future') {
+        const example = node(desc, 'details');
+        node(example, 'summary', 'Как отсчитываются дни');
+        example.dataset.dayExample = '';
+        node(example, 'p');
+        node(example, 'div').className = 'bp-days';
+        node(example, 'small');
+      }
+      if (cfg.ranges[k] && k !== 'related') {
+        el.type = 'number';
+        el.min = cfg.ranges[k][1];
+        el.max = cfg.ranges[k][2];
+      }
+      el.id = titleLabel.htmlFor;
+      el.setAttribute('aria-describedby', hint.id);
+      if (['from', 'to'].includes(k)) {
+        el.dataset.rel = 'calendardate';
+        el.placeholder = 'ГГГГ-ММ-ДД';
+        el.autocomplete = 'off';
+        window.DLEUI?.calendar(el);
+      }
+      if (
+        ['categories', 'excludeCategories'].includes(k) &&
+        Object.keys(cfg.categories).length &&
+        window.DLEmultiSelect
+      ) {
+        const picker = node(label, 'select');
+        picker.multiple = true;
+        picker.dataset.placeholder = 'Выберите категории';
+        picker.dataset.dleSelect = 'multi';
+        picker.setAttribute('aria-label', labels[k]);
+        for (const [id, title] of Object.entries(cfg.categories))
+          picker.add(new Option(title + ' (' + id + ')', id));
+        pickers.set(k, picker);
+        window.DLEmultiSelect(picker, { width: '100%' });
+        owner.listen(picker, 'change', () => {
+          el.value = Array.from(picker.selectedOptions, (o) => o.value).join(',');
+        });
+        owner.cleanups.add(() => window.DLEmultiSelect(picker, 'destroy'));
+      }
+      el.value = toggle ? '1' : initial(k);
+      el.dataset.key = k;
+      fields.set(k, el);
+      if (window.DLEtokens && ['authors', 'excludeAuthors', 'tags', 'excludeTags'].includes(k)) {
+        const lookup = k.toLowerCase().endsWith('tags') ? 'tags' : 'authors';
+        const source = new URL('?mod=blockpro&lookup=' + lookup, owner.url);
+        window.DLEtokens(el, { source: source.href, delay: 180, createTokensOnBlur: true });
+        const input = window.DLEtokens(el, 'instance').input;
+        titleLabel.htmlFor = input.id;
+        input.setAttribute('aria-describedby', hint.id);
+        input.placeholder = 'Начните вводить ' + (lookup === 'tags' ? 'тег' : 'логин');
+        tokens.add(el);
+        owner.cleanups.add(() => window.DLEtokens(el, 'destroy'));
+      }
+    }
+  }
+  for (const k of ['ids', 'categories', 'authors', 'tags', 'symbols']) {
+    const label = node(get('context'), 'label', (k === 'ids' ? 'ID новости' : labels[k]) + ' (' + k + ')');
+    context.set(k, node(label, 'input'));
+  }
+  const filters = node(root.querySelector('[data-group=filters]'), 'div');
+  filters.className = 'bp-pad';
+  node(
+    filters,
+    'p',
+    'До 12 условий. Обязательные условия действуют вместе. В группе «Хотя бы одно» достаточно одного совпадения.',
+  );
+  if (!cfg.xfields.length) node(filters, 'p', 'Для условий по допполям сначала создайте их в DLE.');
+  const rows = node(filters, 'div');
+  const buttons = node(filters, 'div');
+  buttons.className = 'bp-actions';
+  const add = node(buttons, 'button', 'Добавить условие');
+  add.type = 'button';
+  add.dataset.act = 'add';
+  const ops = ['eq', 'ne', 'contains', 'gt', 'gte', 'lt', 'lte', 'item', 'notItem', 'exist', '!exist'];
+  const addXf = node(buttons, 'button', 'Добавить условие по допполю');
+  addXf.dataset.act = 'xf';
+  Object.assign(
+    names,
+    Object.fromEntries(
+      ops.map((op, i) => [
+        op,
+        [
+          '== Равно',
+          '≠ Не равно',
+          '⊃ Содержит',
+          '> Больше',
+          '≥ Больше или равно',
+          '< Меньше',
+          '≤ Меньше или равно',
+          '∋ Включает',
+          '∌ Не включает',
+          '≠ ∅ Заполнено',
+          '= ∅ Не заполнено',
+        ][i],
+      ]),
+    ),
+  );
+  const conditionFields = new WeakMap();
+  function allowedOps(field) {
+    const meta = cfg.xfields.find((item) => 'xf:' + item.name === field);
+    const xf = field.startsWith('xf:');
+    const scalar = xf ? xfields.includes(meta) : !['story', 'fullStory'].includes(field);
+    return ops.filter((item) => {
+      if (xf && !meta) return false;
+      if (item.endsWith('exist')) return xf || ['title', 'story', 'fullStory'].includes(field);
+      if (['item', 'notItem'].includes(item)) return xf && meta.multiple;
+      if (!scalar) return false;
+      if (item === 'contains') return xf || ['author', 'title', 'symbol'].includes(field);
+      return ['eq', 'ne'].includes(item) || xf || cfg.numbers.includes(field);
+    });
+  }
+  function condition(group = 'where[]', name = 'title', op = 'exist', value = '') {
+    const row = node(rows, 'div');
+    row.className = 'bp-condition bp-modified';
+    const mode = select(row, ['where[]', 'any[]']);
+    mode.options[0].text = 'Все условия';
+    mode.options[1].text = 'Хотя бы одно';
+    mode.value = group;
+    const key = name.startsWith('xf:')
+      ? fieldSelect(row, cfg.xfields, 'xf:')
+      : fieldSelect(
+          row,
+          Object.entries(filterLabels).map(([name, label]) => ({ name, label })),
+        );
+    choose(key, name === 'xf:' && cfg.xfields.length ? 'xf:' + cfg.xfields[0].name : name);
+    const test = select(row, ops);
+    test.value = op;
+    const arg = node(row, 'input');
+    arg.placeholder = 'Значение';
+    arg.value = value;
+    const remove = node(row, 'button', 'Удалить');
+    remove.type = 'button';
+    remove.dataset.act = 'remove';
+    [mode, key, test, arg].forEach((el, i) =>
+      el.setAttribute('aria-label', ['Группа', 'Поле', 'Сравнение', 'Значение'][i]),
+    );
+    function operators() {
+      const field = key.value;
+      const allowed = allowedOps(field);
+      const previous = test.value;
+      test.replaceChildren(...allowed.map((item) => new Option(names[item], item)));
+      if (allowed.includes(previous)) test.value = previous;
+      window.DLEFields?.init(test);
+    }
+    operators();
+    key.addEventListener('change', operators);
+    conditionFields.set(row, [mode, key, test, arg]);
+    window.DLEFields?.init(row);
+  }
+  const dateValue = (k, v) => (['from', 'to'].includes(k) ? v.split('-').reverse().join('-') : v);
+  function val(k) {
+    const el = fields.get(k);
+    if (el.type === 'checkbox') return el.checked ? '1' : '0';
+    const value = el.value.trim();
+    if (k === 'sort' && ['xf', 'xfnum'].includes(value)) return value + ':' + get('sort-field').value.trim();
+    return dateValue(k, value);
+  }
+  function setField(k, value) {
+    const el = fields.get(k);
+    if (el.type === 'checkbox') el.checked = value === '1';
+    else if (k === 'sort') {
+      const [sort, name = ''] = value.split(':');
+      el.value = sort;
+      const picker = get('sort-field');
+      choose(picker, name || xfields[0]?.name || '');
+      window.DLEFields?.init(picker);
+    } else if (tokens.has(el)) window.DLEtokens(el, 'instance').setTokens(value, false, false);
+    else el.value = dateValue(k, value);
+  }
+  const path = 'engine/modules/blockpro.php';
+  let revision = 0,
+    pending = -1,
+    timer,
+    tab = 'params',
+    section = 'basic';
+  owner.cleanups.add(() => clearTimeout(timer));
+  function mark(row, changed, original) {
+    row.classList.toggle('bp-modified', changed);
+    let badge = row.querySelector('.bp-modified-label');
+    if (!badge) {
+      badge = node(row.querySelector('.srow__t label'), 'span', 'Изменено');
+      badge.className = 'bp-modified-label';
+    }
+    badge.hidden = !changed;
+    badge.title = 'По умолчанию: ' + (original || 'пусто');
+  }
+  const helpers = window.BlockProHelpers(owner, cfg, root, mark, sync, () =>
+    Object.fromEntries([...context].filter(([, el]) => el.value).map(([k, el]) => [k, el.value.trim()])),
+  );
+  function sync(mode = 'replace') {
+    clearTimeout(timer);
+    const url = new URL(owner.url);
+    const q = new URLSearchParams();
+    if (tab !== 'params') q.set('tab', tab);
+    if (section !== 'basic') q.set('section', section);
+    // DLE accepts unique scalar params up to 512 bytes and routes up to 4096 bytes.
+    const extra = {};
+    helpers.save(q, extra, tab);
+    for (const k of fields.keys()) {
+      const v = val(k);
+      if (!v || v === initial(k)) continue;
+      if (/^[a-zA-Z0-9,:_{}-]{1,512}$/.test(v)) q.set(k, v);
+      else (extra.values ??= {})[k] = v;
+    }
+    if (rows.children.length)
+      extra.filters = Array.from(rows.children, (row) => conditionFields.get(row).map((el) => el.value));
+    const ctx = [...context].filter(([, el]) => el.value).map(([k, el]) => [k, el.value]);
+    if (ctx.length) extra.context = Object.fromEntries(ctx);
+    if (Object.keys(extra).length) {
+      const bytes = new TextEncoder().encode(JSON.stringify(extra));
+      const data = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''))
+        .replaceAll('+', '-')
+        .replaceAll('/', '_')
+        .replace(/=+$/, '');
+      data.match(/.{1,512}/g).forEach((part, i) => q.set('bp' + i, part));
+    }
+    q.sort();
+    url.search = 'mod=blockpro' + (q.size ? '&' + q : '');
+    get('warning').textContent =
+      url.href.length > 4096 ? 'Адрес слишком длинный для DLE. Сохраните строку подключения.' : '';
+    if (url.href.length > 4096) {
+      return;
+    }
+    if (url.href !== owner.url && !window.DLEShell.bind(owner, url.href, mode))
+      status.textContent = 'Не удалось обновить адрес';
+  }
+  function show(next, group, mode) {
+    get('output').hidden = next === 'helpers';
+    tab = next;
+    section = group;
+    for (const el of root.querySelectorAll('[data-pane]')) el.hidden = el.dataset.pane !== tab;
+    for (const el of root.querySelectorAll('[data-tab-name]')) {
+      const active = el.dataset.tabName === tab;
+      el.classList.toggle('btn--primary', active);
+      el.setAttribute('aria-pressed', String(active));
+    }
+    for (const el of get('menu').children) {
+      if (el.dataset.section === section) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    }
+    for (const el of get('fields').children) el.hidden = el.dataset.group !== section;
+
+    root.querySelector('[data-act=preview]').textContent = tab === 'result' ? 'Обновить' : 'Предпросмотр';
+    helpers.activate(tab === 'helpers');
+    if (mode) sync(mode);
+  }
+  function hydrate() {
+    const q = new URL(owner.url).searchParams;
+    const data = Array.from({ length: 8 }, (_, i) => q.get('bp' + i) || '')
+      .join('')
+      .replaceAll('-', '+')
+      .replaceAll('_', '/');
+    const extra = data
+      ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data), (c) => c.charCodeAt(0))))
+      : {};
+    helpers.load(q, extra);
+    const conditions = extra.filters ?? [];
+    const ctx = extra.context ?? {};
+    for (const k of fields.keys()) if (typeof extra.values?.[k] === 'string') q.set(k, extra.values[k]);
+    if (
+      !Array.isArray(conditions) ||
+      conditions.length > 12 ||
+      !ctx ||
+      typeof ctx !== 'object' ||
+      conditions.some(
+        (a) =>
+          !Array.isArray(a) ||
+          a.length !== 4 ||
+          !a.every((v) => typeof v === 'string') ||
+          !['where[]', 'any[]'].includes(a[0]) ||
+          !allowedOps(a[1]).includes(a[2]),
+      )
+    )
+      throw Error('Проверьте параметры ссылки');
+    for (const [k, el] of fields)
+      if (q.has(k)) {
+        setField(k, q.get(k));
+        if (!el.value) invalid(k, 'Проверьте параметр ' + k);
+      }
+    for (const [k, el] of context) if (typeof ctx[k] === 'string') el.value = ctx[k];
+    conditions.forEach((a) => condition(...a));
+    for (const k of pickers.keys()) syncPicker(k);
+    show(
+      ['helpers', 'result'].includes(q.get('tab')) ? q.get('tab') : 'params',
+      Object.hasOwn(groups, q.get('section')) ? q.get('section') : 'basic',
+    );
+    update();
+    if (tab === 'result') root.querySelector('[data-act=preview]').click();
+  }
+  // Use the site's calendar date, independent of the administrator's time zone.
+  const [siteDate, clock] = cfg.siteTime.split(' ');
+  const midnight = Date.parse(siteDate + 'T00:00:00Z');
+  const dateAt = (offset) =>
+    new Date(midnight + offset * 86400000).toISOString().slice(0, 10).split('-').reverse().join('.');
+  function updateDays(future) {
+    const example = get('day-example');
+    const days = Number(val('days') || 6);
+    const count = val('days') ? Number(val('dayCount')) : 4;
+    const caption = example.querySelector('p'),
+      timeline = example.querySelector('.bp-days'),
+      note = example.querySelector('small');
+    timeline.replaceChildren();
+    note.textContent = '';
+    if (
+      !Number.isInteger(days) ||
+      days < 1 ||
+      days > 3650 ||
+      !Number.isInteger(count) ||
+      count < 0 ||
+      count > days ||
+      val('dayCount') === '0'
+    ) {
+      caption.textContent = 'Укажите от 1 до 3650 дней. Длина интервала должна быть от 1 до количества дней.';
+      return;
+    }
+    const start = future ? (count ? days - count : 0) : -days;
+    const last = future ? (count ? days - 1 : days) : count ? count - days - 1 : 0;
+    caption.textContent =
+      (val('days') ? 'Выбранный период' : 'Пример') +
+      ' (' +
+      (future ? 'афиша' : 'обычный режим') +
+      ', days=' +
+      days +
+      (count ? ', dayCount=' + count : '') +
+      ').';
+    // Keep both boundaries visible even for multi-year selections.
+    const left = future ? 0 : -days,
+      right = future ? days : 0;
+    const points = new Set([left, right, start, last, start - 1, last + 1, start + 1, last - 1]);
+    if (days <= 7) for (let i = left; i <= right; i++) points.add(i);
+    let previous = left - 1;
+    for (const i of [...points].filter((n) => n >= left && n <= right).sort((a, b) => a - b)) {
+      if (i > previous + 1) node(timeline, previous >= start && i <= last ? 'mark' : 'span', '…');
+      const cell = node(timeline, i >= start && i <= last ? 'mark' : 'span');
+      node(cell, 'b', i === 0 ? 'Сегодня' : (i > 0 ? '+' : '') + i);
+      node(cell, 'span', dateAt(i).slice(0, 5));
+      cell.title = dateAt(i);
+      previous = i;
+    }
+    const from = start === 0 ? 'текущего момента' : dateAt(start) + (count ? '' : ' ' + clock);
+    const to =
+      last === 0 && !future ? 'текущего момента' : dateAt(last) + (count ? ' включительно' : ' ' + clock);
+    note.textContent =
+      (start === 0 ? 'От ' : 'С ') +
+      from +
+      (last === 0 && !future ? ' до ' : ' по ') +
+      to +
+      '. ' +
+      (count ? 'Выделены календарные дни.' : 'Без dayCount период измеряется в сутках от текущего времени.');
+  }
+  function update() {
+    clearTimeout(timer);
+    timer = setTimeout(() => sync(), 250);
+    revision++;
+    status.textContent = '';
+    get('result').hidden = true;
+    const query = [];
+    const related = !!val('related');
+    const sort = related ? '' : val('sort');
+    get('sort-wrap').hidden = !sort.includes(':');
+    const yesterday = fields.get('period').querySelector('[value=yesterday]');
+    const future = val('future') === '1';
+    updateDays(future);
+    if (yesterday.disabled !== future) {
+      yesterday.disabled = future;
+      if (future && val('period') === 'yesterday') fields.get('period').value = '';
+      window.DLEFields?.init(fields.get('period'));
+    }
+    fields.get('dayCount').max = val('days') || cfg.ranges.dayCount[2];
+    const disabled = {
+      sort: related,
+      ids: related,
+      order: related || ['ids', 'random'].includes(sort),
+      subCategories: !val('categories') || val('categoryMode') !== 'any',
+      excludeSubCategories: !val('excludeCategories'),
+      comments: val('limit') !== '1',
+      nav: sort === 'random',
+      countMode: sort === 'random' || val('nav') !== 'pages',
+      page: sort === 'random' || val('nav') === '0',
+      dayCount: !val('days'),
+      period: !!val('days'),
+      from: !!(val('days') || val('period')),
+      to: !!(val('days') || val('period')),
+    };
+    const changedKeys = new Set();
+    const encode = (v) =>
+      encodeURIComponent(v)
+        .replaceAll('%3A', ':')
+        .replaceAll('%2C', ',')
+        .replaceAll('..', '%2E%2E')
+        .replaceAll('_', '%5F');
+    for (const [k, el] of fields) {
+      const row = el.closest('.srow');
+      row.hidden = !!disabled[k];
+      const original = initial(k);
+      const active = !disabled[k] && !(k === 'fixed' && val(k) === 'first' && disabled.order);
+      if (active && val(k) && val(k) !== original) changedKeys.add(k);
+      mark(
+        row,
+        changedKeys.has(k),
+        el.type === 'checkbox'
+          ? 'Выключено'
+          : el.options
+            ? Array.from(el.options).find((o) => o.value === original)?.text
+            : original,
+      );
+      if (el.disabled !== !!disabled[k]) {
+        el.disabled = !!disabled[k];
+        if (el.matches('select')) window.DLEFields?.init(el);
+      }
+      if (!changedKeys.has(k)) continue;
+      const placeholder =
+        (['ids', 'excludeIds', 'related'].includes(k) && val(k) === '{news-id}') ||
+        (['categories', 'excludeCategories'].includes(k) && val(k) === '{category-id}');
+      query.push(k + '=' + (placeholder ? val(k) : encode(val(k))));
+    }
+    for (const row of rows.children) {
+      const [group, key, op, arg] = conditionFields.get(row);
+      arg.hidden = op.value.endsWith('exist');
+      const expr =
+        (op.value.startsWith('!') ? '!' : '') +
+        key.value +
+        ':' +
+        op.value.replace('!', '') +
+        (arg.hidden ? '' : ':' + arg.value);
+      query.push(group.value + '=' + encode(expr));
+    }
+    add.disabled = rows.children.length >= 12;
+    addXf.disabled = add.disabled || !cfg.xfields.length;
+    for (const [id, count] of counters) {
+      const changed =
+        id === 'filters'
+          ? rows.children.length
+          : groups[id][1].split(' ').filter((k) => changedKeys.has(k)).length;
+      count.textContent = String(changed);
+      count.classList.toggle('bp-changed', changed > 0);
+      count.setAttribute('aria-label', 'Изменено настроек: ' + changed);
+    }
+    const line = '{include file="' + path + (query.length ? '?' + query.join('&') : '') + '"}';
+    const copy = root.querySelector('[data-act=copy]');
+    const preview = root.querySelector('[data-act=preview]');
+    root.querySelector('[data-validation]')?.remove();
+    root.querySelector('[aria-invalid=true][data-key]')?.removeAttribute('aria-invalid');
+    try {
+      parseLine(line);
+      copy.disabled = preview.disabled = false;
+      get('line').value = line;
+    } catch (error) {
+      copy.disabled = preview.disabled = true;
+      if (error.field) {
+        const input = fields.get(error.field);
+        input.setAttribute('aria-invalid', 'true');
+        const hint = input.closest('.srow').querySelector('.srow__t small');
+        const message = node(hint, 'strong', ' ' + error.message);
+        message.dataset.validation = '';
+      }
+      get('line').value = '';
+      get('summary').textContent = '';
+      status.textContent = error.message;
+      return;
+    }
+    get('summary').textContent = [
+      'Лимит: ' + (val('limit') || 10),
+      related ? 'Похожие' : names[sort] || sort,
+      val('categories') || 'Все категории',
+      val('template'),
+    ].join(' · ');
+  }
+  function invalid(field, message) {
+    throw Object.assign(Error(message), { field });
+  }
+  function parseLine(line) {
+    const match = line.trim().match(/^\{include file="engine\/modules\/blockpro\.php(?:\?([^"]+))?"\}$/);
+    if (
+      !match ||
+      /%(?![0-9a-f]{2})|%00|\0/i.test(line) ||
+      new TextEncoder().encode(match[1] || '').length > 8192
+    )
+      throw Error('Проверьте строку подключения');
+    const values = new Map(),
+      conditions = [];
+    for (const [k, v] of new URLSearchParams(match[1] || '')) {
+      if (['where[]', 'any[]'].includes(k)) {
+        const parts = v.match(/^(!?)(xf:[\p{L}\d_-]+|\w+):(\w+)(?::(.+))?$/u);
+        if (
+          !parts ||
+          !ops.includes(parts[1] + parts[3]) ||
+          (parts[3] === 'exist') === !!parts[4] ||
+          conditions.length >= 12
+        )
+          throw Error('Проверьте условие');
+        conditions.push([k, parts[2], parts[1] + parts[3], parts[4]]);
+      } else {
+        const range = cfg.ranges[k];
+        if (
+          !fields.has(k) ||
+          !v ||
+          values.has(k) ||
+          (cfg.choices[k] && !cfg.choices[k].includes(v)) ||
+          (k === 'template' && !Object.hasOwn(cfg.templates, v)) ||
+          (range && k !== 'related' && (!/^\d+$/.test(v) || +v < range[1] || +v > range[2]))
+        )
+          invalid(k, 'Проверьте параметр ' + k);
+        values.set(k, v);
+      }
+    }
+    const read = (k) => values.get(k) ?? initial(k);
+    const sort = read('sort');
+    if (sort === 'ids' && !read('ids')) invalid('sort', 'Публикации — укажите ID для сортировки по списку.');
+    if (read('categoryMode') !== 'any' && !read('categories'))
+      invalid('categoryMode', 'Категории — выберите категории для этого режима.');
+    const iso = (k) => read(k).split('-').reverse().join('-');
+    if (read('from') && read('to') && iso('from') > iso('to'))
+      invalid('to', 'Период публикации — начальная дата позже конечной.');
+    for (const k of ['authors', 'excludeAuthors', 'tags', 'excludeTags', 'symbols', 'excludeSymbols']) {
+      const items = read(k).split(',');
+      if (read(k) && (items.length > 100 || items.some((v) => !v.trim().replace(/^literal:/, ''))))
+        invalid(k, 'Проверьте параметр ' + k);
+    }
+    if (
+      (!cfg.sorts.includes(sort) &&
+        !xfields.some((f) => ['xf:' + f.name, 'xfnum:' + f.name].includes(sort))) ||
+      (read('related') && (values.has('sort') || read('ids'))) ||
+      ((read('related') || ['random', 'ids'].includes(sort)) &&
+        (values.has('order') || read('fixed') === 'first')) ||
+      (sort === 'random' && read('nav') !== '0') ||
+      (read('countMode') === 'limited' && read('nav') !== 'pages') ||
+      (read('nav') === '0' && +read('page') > 1) ||
+      +read('dayCount') > +read('days') ||
+      (read('future') === '1' && read('period') === 'yesterday') ||
+      (+read('comments') && +read('limit') !== 1) ||
+      [read('period'), read('days'), read('from') || read('to')].filter(Boolean).length > 1 ||
+      (read('subCategories') === '1' && (!read('categories') || read('categoryMode') !== 'any')) ||
+      (read('excludeSubCategories') === '1' && !read('excludeCategories'))
+    )
+      throw Error('Несовместимые параметры');
+    for (const k of ['from', 'to'])
+      if (read(k)) {
+        const [d, m, y] = read(k).split('-');
+        const date = new Date(y + '-' + m + '-' + d + 'T00:00:00Z');
+        if (
+          +y < 1000 ||
+          !Number.isFinite(date.getTime()) ||
+          date.toISOString().slice(0, 10) !== y + '-' + m + '-' + d
+        )
+          throw Error('Проверьте дату');
+      }
+    for (const k of ['ids', 'excludeIds', 'categories', 'excludeCategories', 'related']) {
+      const value = read(k);
+      if (
+        !value ||
+        value === 'this' ||
+        value === (k.toLowerCase().includes('categories') ? '{category-id}' : '{news-id}')
+      )
+        continue;
+      if (k === 'related' && !/^[1-9]\d{0,9}$/.test(value))
+        invalid('related', 'Режимы вывода — укажите один ID новости или this.');
+      const seen = new Set();
+      for (const item of value.split(',')) {
+        const match = item.trim().match(/^([1-9]\d{0,9})(?:-([1-9]\d{0,9}))?$/);
+        if (!match) invalid(k, 'Проверьте параметр ' + k);
+        const a = +match[1],
+          b = +(match[2] || match[1]);
+        if (b > 2147483647 || b < a || b - a >= 100) throw Error('Проверьте диапазон ' + k);
+        for (let i = a; i <= b; i++) seen.add(i);
+      }
+      if (
+        seen.size > 100 ||
+        ((k === 'related' || (k === 'categories' && read('categoryMode') === 'only')) && seen.size !== 1)
+      )
+        throw Error('Проверьте количество ID');
+    }
+    for (const [, name, op, value] of conditions) {
+      const xf = name.startsWith('xf:'),
+        number = cfg.numbers.includes(name);
+      const valid = (xf || Object.hasOwn(filterLabels, name)) && allowedOps(name).includes(op);
+      if (
+        !valid ||
+        value === 'literal:' ||
+        new TextEncoder().encode(value || '').length > 200 ||
+        ((number || ['gt', 'gte', 'lt', 'lte'].includes(op)) &&
+          !(xf && value === 'this') &&
+          !/^-?\d{1,18}(?:\.\d{1,6})?$/.test(value))
+      )
+        throw Error('Проверьте условие ' + name);
+    }
+    return { values, conditions };
+  }
+  function restore(line) {
+    const { values, conditions } = parseLine(line);
+    for (const k of fields.keys()) setField(k, values.get(k) ?? initial(k));
+    for (const el of context.values()) el.value = '';
+    window.DLEFields?.destroy(rows);
+    rows.replaceChildren();
+    for (const el of fields.values()) if (el.matches('select')) window.DLEFields?.init(el);
+    conditions.forEach((args) => condition(...args));
+    for (const k of pickers.keys()) syncPicker(k);
+    update();
+  }
+  owner.listen(root, 'input', (event) => {
+    if (
+      event.target.matches('input[data-key],input[data-sort-field],.bp-condition input,[data-context] input')
+    ) {
+      syncPicker(event.target.dataset.key);
+      update();
+    }
+  });
+  owner.listen(root, 'change', (event) => {
+    if (event.target.closest('[data-pane=helpers]') || event.target.id === prefix + 'smart-cache') return;
+    if (tokens.has(event.target) || event.target.matches('select,[data-rel=calendardate],input.switch')) {
+      update();
+      sync();
+    }
+  });
+  owner.listen(root, 'click', async (event) => {
+    const link = event.target.closest('[data-section]');
+    if (link) {
+      event.preventDefault();
+      show('params', link.dataset.section, 'push');
+      return;
+    }
+    const next = event.target.closest('[data-tab-name]')?.dataset.tabName;
+    if (next) {
+      show(next, section, 'push');
+      if (next === 'result' && get('result').hidden) root.querySelector('[data-act=preview]').click();
+      return;
+    }
+    const action = event.target.closest('[data-act]')?.dataset.act;
+    if (!action) return;
+    try {
+      if (action === 'reset') {
+        restore('{include file="' + path + '"}');
+        show('params', 'basic', 'replace');
+      }
+      if (action === 'add' || action === 'xf') {
+        condition('where[]', action === 'xf' ? 'xf:' + cfg.xfields[0].name : 'title');
+        update();
+      }
+      if (action === 'remove') {
+        window.DLEFields?.destroy(event.target.parentNode);
+        event.target.parentNode.remove();
+        update();
+      }
+      if (action === 'import') {
+        window.DLEprompt(
+          'Вставьте строку подключения',
+          '',
+          'Загрузить строку',
+          (line) => {
+            if (owner.dead) return;
+            try {
+              restore(line);
+              show('params', 'basic', 'replace');
+            } catch (error) {
+              status.textContent = error.message;
+            }
+          },
+          false,
+          'Загрузить',
+          event.target,
+        );
+      }
+      if (action === 'copy') {
+        get('line').select();
+        if (navigator.clipboard) await navigator.clipboard.writeText(get('line').value);
+        else if (!document.execCommand('copy')) throw Error('Скопируйте выделенную строку вручную');
+        status.textContent = 'Строка скопирована';
+      }
+      if (action !== 'preview' || !get('line').value || pending === revision) return;
+      show('result', section, tab === 'result' ? 'replace' : 'push');
+      const version = revision;
+      get('result').setAttribute('aria-busy', 'true');
+      pending = version;
+      status.textContent = 'Загрузка…';
+      const ctx = Object.fromEntries(
+        [...context].filter(([, el]) => el.value).map(([k, el]) => [k, el.value.trim()]),
+      );
+      const body = new URLSearchParams({
+        action: 'preview',
+        testCache: get('test-cache').checked ? '1' : '0',
+        user_hash: window.dle_login_hash,
+        includeLine: get('line').value,
+        previewContext: JSON.stringify(ctx),
+      });
+      try {
+        const result = await owner.request(new URL('?mod=blockpro', owner.url).href, {
+          method: 'POST',
+          body,
+        });
+        if (owner.dead || version !== revision) return;
+        if (result?.status !== 'success')
+          throw Error(result?.payload?.message || 'Проверьте сессию и параметры');
+        const r = result.payload;
+        const strategies = {
+          date_index: 'Сначала публикации по дате',
+          cached_ids: 'ID из кеша',
+          ids_first: 'Сначала список ID',
+          direct: 'Прямая выборка',
+          related: 'Похожие новости',
+        };
+        const counts = {
+          exists: 'EXISTS',
+          window_grouped: 'COUNT OVER с группировкой',
+          distinct: 'COUNT DISTINCT',
+          cache: 'из кеша',
+          list: 'по списку ID',
+          limited: 'до 100 страниц',
+        };
+        const count = r.metrics.count;
+        get('stats').textContent =
+          'Записей ' +
+          r.count +
+          ' · Страница ' +
+          r.page +
+          ' · ' +
+          r.theme +
+          ' · ' +
+          r.language +
+          ' · Кеш ID — ' +
+          ({
+            hit: 'попадание',
+            miss: 'промах',
+            stale: 'предыдущая версия во время обновления',
+            bypass: 'пропущен',
+            unavailable: 'недоступен',
+          }[r.metrics.cache?.status] || 'пропущен') +
+          ' · SQL ' +
+          r.metrics.queries +
+          ' · ' +
+          (strategies[r.metrics.strategy] || 'Выборка') +
+          (count?.required
+            ? ' · Подсчёт — ' +
+              counts[count.strategy] +
+              (count.exact ? ' · Всего ' + count.total : ' · Всего более ' + 100 * r.metrics.cache.limit)
+            : '') +
+          ' ' +
+          r.warnings.join(' ');
+        get('source').textContent = r.renderedHtml;
+        get('view').innerHTML = r.displayHtml;
+        renderQueries(r.sql ?? []);
+        get('metrics').textContent = JSON.stringify(r.metrics, null, 2);
+        get('result').hidden = false;
+        status.textContent = r.renderedHtml ? 'Предпросмотр обновлён' : 'Шаблон вернул пустой HTML';
+      } catch (error) {
+        if (!owner.dead && version === revision) throw error;
+      } finally {
+        if (pending === version) {
+          pending = -1;
+          get('result').removeAttribute('aria-busy');
+        }
+      }
+    } catch (e) {
+      status.textContent = e.message || 'Повторите запрос';
+    }
+  });
+  try {
+    hydrate();
+  } catch (e) {
+    show('params', 'basic');
+    update();
+    clearTimeout(timer);
+    status.textContent = e.message;
+  }
+});

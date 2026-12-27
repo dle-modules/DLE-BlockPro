@@ -245,3 +245,8 @@
 !/engine/skins/images/blockpro.png
 !/blockpro.php
 !/CHANGELOG.md
+
+/dist/
+/node_modules/
+/engine/modules/blockpro/vendor/
+/.blockpro-previous/
