@@ -42,7 +42,7 @@
 
 В корне выполните `pnpm install --frozen-lockfile`. В engine/modules/blockpro выполните `composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction`. Вернитесь в корень и запустите `pnpm exec dle validate --strict`, затем `pnpm build`. Версия берётся из blockpro.xml. Для установки используйте только ZIP из dist.
 
-[Справочник](BLOCKPRO-API.md) · [Примеры](FEATURES.md) · [Приёмка и ограничения](TESTING.md) · [Журнал реализации](docs/blockpro-7/16-progress.md)
+[Установка и откат 7.0.0](docs/blockpro-7/release-7.0.0.md) · [Справочник](BLOCKPRO-API.md) · [Примеры](FEATURES.md) · [Приёмка и ограничения](TESTING.md) · [Журнал реализации](docs/blockpro-7/16-progress.md)
 
 ## Генератор и виджеты в DLE 22
 
