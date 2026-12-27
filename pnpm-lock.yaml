@@ -1,0 +1,140 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      '@prettier/plugin-php':
+        specifier: ^0.26.0
+        version: 0.26.0(prettier@3.10.3)
+      dle-plugin-builder:
+        specifier: ^0.1.1
+        version: 0.1.1
+      playwright-core:
+        specifier: 1.66.0
+        version: 1.66.0
+      prettier:
+        specifier: ^3.10.3
+        version: 3.10.3
+
+packages:
+
+  '@isaacs/nonrecursive-glob-match@1.1.13':
+    resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
+
+  '@prettier/plugin-php@0.26.0':
+    resolution: {integrity: sha512-qaKv27XSAPSnEpieY+H6Ktgzn7bQIjPKYmVWDVY4pJwnm7E1RC0whzMYHidWlfyyZK3qpnY7HPnjmecTnNC/uA==}
+    peerDependencies:
+      prettier: ^3.0.0
+
+  balanced-match@4.0.4:
+    resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
+    engines: {node: 18 || 20 || >=22}
+
+  brace-expansion@5.1.6:
+    resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
+    engines: {node: 20 || >=22}
+
+  buffer-crc32@1.0.0:
+    resolution: {integrity: sha512-Db1SbgBS/fg/392AblrMJk97KggmvYhr4pB5ZIMTWtaivCPMWLkmb7m21cJvpvgK+J3nsU2CmmixNBZx4vFj/w==}
+    engines: {node: '>=8.0.0'}
+
+  dle-plugin-builder@0.1.1:
+    resolution: {integrity: sha512-Td/2xUImpFEqzJyKB0A7IItjR0+6nglmAiecjkq0sFzDj03Jf17vr4ZH+SHmMfDqcFmFNOjR0JkZhm4yq08lPw==}
+    engines: {node: 22.x || 24.x}
+    hasBin: true
+
+  linguist-languages@9.6.0:
+    resolution: {integrity: sha512-qkBFz3jHyJdgmBlHP+lGlj1sKCMtWw70Wtt3adRYMJ65/CU1Li/8A2P/pPT0Uh1tBqhZXgdS/FdyWnqZ0zl37A==}
+
+  minimatch@11.0.27:
+    resolution: {integrity: sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==}
+    engines: {node: 20 || >=22}
+
+  pend@1.2.0:
+    resolution: {integrity: sha512-F3asv42UuXchdzt+xXqfW1OGlVBe+mxa2mqI0pg5yAHZPvFmY3Y6drSf/GQ1A86WgWEN9Kzh/WrgKa6iGcHXLg==}
+
+  php-parser@3.7.0:
+    resolution: {integrity: sha512-JRc1t78GZAEa+MuzVC5A5RJS1NDFTS4UnprUEu/NnsN9cyHbGZLUqghO9IQZUSCay62HYQiWd3PxyWAEF45zmA==}
+
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
+    engines: {node: '>=14'}
+    hasBin: true
+
+  saxes@6.0.0:
+    resolution: {integrity: sha512-xAg7SOnEhrm5zI3puOOKyy1OMcMlIJZYNJY7xLBwSze0UjhPLnWfj2GF2EpT0jmzaJKIWKHLsaSSajf35bcYnA==}
+    engines: {node: '>=v12.22.7'}
+
+  xmlchars@2.2.0:
+    resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
+
+  yauzl@3.4.0:
+    resolution: {integrity: sha512-jIH9yLR9wqr0wOS0TpBvo/g/2UgZH5qePVbjgRliiF0BYvOZyaBknKsF+x9Iht0O6sqgnB93rCICdOZFecJuDw==}
+    engines: {node: '>=12'}
+
+  yazl@3.3.1:
+    resolution: {integrity: sha512-BbETDVWG+VcMUle37k5Fqp//7SDOK2/1+T7X8TD96M3D9G8jK5VLUdQVdVjGi8im7FGkazX7kk5hkU8X4L5Bng==}
+
+snapshots:
+
+  '@isaacs/nonrecursive-glob-match@1.1.13': {}
+
+  '@prettier/plugin-php@0.26.0(prettier@3.10.3)':
+    dependencies:
+      linguist-languages: 9.6.0
+      php-parser: 3.7.0
+      prettier: 3.10.3
+
+  balanced-match@4.0.4: {}
+
+  brace-expansion@5.1.6:
+    dependencies:
+      balanced-match: 4.0.4
+
+  buffer-crc32@1.0.0: {}
+
+  dle-plugin-builder@0.1.1:
+    dependencies:
+      minimatch: 11.0.27
+      saxes: 6.0.0
+      yauzl: 3.4.0
+      yazl: 3.3.1
+
+  linguist-languages@9.6.0: {}
+
+  minimatch@11.0.27:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.13
+      brace-expansion: 5.1.6
+
+  pend@1.2.0: {}
+
+  php-parser@3.7.0: {}
+
+  playwright-core@1.66.0: {}
+
+  prettier@3.10.3: {}
+
+  saxes@6.0.0:
+    dependencies:
+      xmlchars: 2.2.0
+
+  xmlchars@2.2.0: {}
+
+  yauzl@3.4.0:
+    dependencies:
+      pend: 1.2.0
+
+  yazl@3.3.1:
+    dependencies:
+      buffer-crc32: 1.0.0

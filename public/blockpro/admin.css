@@ -1,0 +1,410 @@
+.bp-editor {
+  display: grid;
+  gap: var(--sp-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.bp-editor [hidden] {
+  display: none !important;
+}
+.bp-editor .bp-actions,
+.bp-editor .bp-grid,
+.bp-editor .bp-condition {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.bp-editor .bp-pad {
+  padding: var(--sp-4);
+}
+.bp-editor .bp-condition {
+  margin-bottom: var(--sp-3);
+}
+.bp-editor .bp-condition > *,
+.bp-editor .bp-grid > * {
+  flex: 1 1 9rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.bp-editor .form-control {
+  width: 100%;
+  min-width: 0;
+}
+.bp-editor summary {
+  cursor: pointer;
+  padding-block: var(--sp-2);
+}
+.bp-editor pre,
+.bp-editor [data-view] {
+  overflow: auto;
+  max-height: 60vh;
+  overflow-wrap: anywhere;
+}
+.bp-editor [data-view] img {
+  max-width: 100%;
+  height: auto;
+}
+.bp-editor .srow__f {
+  min-width: 0;
+}
+
+.bp-editor .panel {
+  height: auto;
+  min-width: 0;
+}
+.bp-editor [data-pane='result'] > details {
+  display: block;
+  padding-block: var(--sp-2);
+}
+.bp-editor .bp-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.55em;
+  height: 1.55em;
+  border-radius: 50%;
+  background: var(--paper-2);
+  font-size: 0.85em;
+  margin-inline-start: auto;
+  flex: none;
+}
+.bp-editor .bp-count.bp-changed {
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+.bp-editor .bp-days {
+  display: flex;
+  gap: 2px;
+  flex-wrap: wrap;
+  margin-block: var(--sp-2);
+}
+.bp-editor .bp-days > * {
+  display: grid;
+  gap: 2px;
+  font-size: 0.9em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 4px;
+  background: var(--paper-2);
+}
+.bp-editor .bp-days mark {
+  background: var(--brand);
+  color: var(--on-brand);
+  font-weight: 700;
+}
+.bp-editor .srow__f .dropdown-toggle {
+  white-space: normal;
+  height: auto;
+  min-height: 2.5em;
+}
+.bp-editor [data-sort-wrap] {
+  margin-top: var(--sp-2);
+}
+
+.bp-editor .srow__f .dle-select {
+  width: 100%;
+  max-width: 100%;
+}
+.bp-editor .dle-select .filter-option {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bp-editor .bp-condition .dropdown-toggle {
+  height: auto;
+  min-height: 2.5em;
+}
+
+.bp-editor .bp-modified {
+  box-shadow: inset 3px 0 var(--brand);
+}
+.bp-editor .bp-modified-label {
+  display: inline-block;
+  margin-inline-start: var(--sp-2);
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  padding: 2px 6px;
+  font-size: 0.8em;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.bp-editor .bp-condition.bp-modified {
+  padding-inline-start: var(--sp-3);
+}
+.bp-editor [data-code] {
+  font-family: monospace;
+  resize: vertical;
+  margin-block: var(--sp-2);
+}
+.bp-editor [data-helper-view] {
+  overflow: auto;
+  max-height: 24rem;
+  overflow-wrap: anywhere;
+}
+.bp-editor [data-helper-view] img {
+  max-width: 100%;
+  height: auto;
+}
+.bp-editor [data-warning]:empty {
+  display: none;
+}
+.bp-editor [data-pane='helpers'] .setbody {
+  min-width: 0;
+}
+
+.bp-editor .bp-plan {
+  overflow-x: auto;
+  margin-bottom: var(--sp-4);
+}
+.bp-editor .bp-plan caption {
+  text-align: start;
+  caption-side: top;
+}
+.bp-editor .bp-plan .table :is(td, th) {
+  vertical-align: top;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 5rem;
+  padding: var(--sp-2);
+}
+.bp-editor .bp-plan .table :is(td, th):nth-child(8) {
+  min-width: 13rem;
+  max-width: 24rem;
+}
+.bp-editor [data-sql] pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: var(--sp-2) var(--sp-4);
+}
+
+.bp-editor [data-output],
+.bp-editor [data-pane='result'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.bp-editor .bp-output-head > b {
+  margin-inline-end: auto;
+}
+.bp-editor [data-line] {
+  resize: vertical;
+  display: block;
+}
+.bp-editor [data-status]:empty {
+  display: none;
+}
+.bp-editor .bp-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+.bp-editor .bp-label label {
+  margin: 0;
+}
+.bp-editor .bp-label [data-revert] {
+  min-height: 0;
+  height: 1.75rem;
+  width: 1.75rem;
+  padding: 0;
+}
+.bp-editor [data-summary] {
+  min-width: 0;
+  gap: var(--sp-2);
+}
+.bp-editor [data-summary] .btn {
+  min-height: 0;
+  height: 2rem;
+  padding: 0 var(--sp-3);
+}
+.bp-editor [data-summary] span {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+}
+.bp-editor [data-summary] .btn:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+}
+.bp-editor [data-reset-group] {
+  margin-inline-start: auto;
+}
+.bp-editor [data-fields] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  gap: var(--sp-4);
+}
+.bp-editor [data-fields] .setgrp {
+  margin: 0;
+}
+.bp-editor [data-param],
+.bp-editor summary,
+.bp-editor .bp-condition {
+  scroll-margin-block: 8rem 2rem;
+}
+.bp-editor details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bp-editor details > p {
+  margin-block: var(--sp-2);
+}
+.bp-editor .srow__t details[open] {
+  background: var(--paper-2);
+  padding-inline: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-radius: var(--r-md, 8px);
+  margin-block: var(--sp-2);
+}
+.bp-editor .srow:has(details[open]) {
+  align-items: start;
+}
+.bp-editor [data-result] > h3,
+.bp-editor [data-stats] {
+  margin-block: 0 var(--sp-3);
+}
+.bp-editor .panel__h {
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.bp-editor .bp-condition .dle-select {
+  min-width: 0;
+  max-width: 100%;
+}
+.bp-editor .bp-condition [data-act='remove'] {
+  flex: 0 0 auto;
+}
+.bp-editor .bp-condition datalist {
+  display: none;
+}
+.bp-editor [data-group='filters'] h3 {
+  margin-block: var(--sp-3);
+}
+.bp-editor [data-calendar] .bp-days {
+  flex-wrap: wrap;
+}
+
+.bp-editor [data-cache-info] td {
+  overflow-wrap: anywhere;
+}
+.bp-editor [data-helper-presets] {
+  padding-top: 0;
+}
+.bp-editor [data-pane='helpers'] .setbody {
+  container-type: inline-size;
+  display: block;
+}
+.bp-editor .bp-helper-layout {
+  display: grid;
+  align-items: start;
+  gap: var(--sp-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+.bp-editor .bp-helper-layout > .panel {
+  width: 100%;
+  margin: 0;
+}
+.bp-editor .bp-helper-output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+.bp-editor .bp-helper-output p {
+  margin: 0;
+}
+.bp-editor .bp-helper-output p:empty {
+  display: none;
+}
+.bp-editor .bp-helper-output [data-code] {
+  display: block;
+  margin-bottom: 0;
+}
+@container (min-width: 900px) {
+  .bp-editor .bp-helper-layout {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .bp-editor .bp-helper-output {
+    position: sticky;
+    top: 8rem;
+  }
+  .bp-editor .bp-helper-layout .srow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--sp-2);
+  }
+  .bp-editor .bp-helper-layout .srow__f {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+@media (max-width: 640px) {
+  .bp-editor .bp-output-head > b {
+    flex: 1 0 100%;
+  }
+  .bp-editor .bp-output-head .btn {
+    flex: 1 1 auto;
+  }
+  .bp-editor .bp-actions .btn {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    min-height: 2.5rem;
+  }
+}
+.bp-editor [data-widget-list] label {
+  display: block;
+  margin-block: var(--sp-3);
+}
+.bp-editor [data-widget-list] .panel {
+  margin-top: var(--sp-3);
+  overflow-wrap: anywhere;
+}
+.bp-editor [data-widget-name] {
+  flex: 1 1 15rem;
+}
+
+.bp-editor .bp-folded [data-line],
+.bp-editor .bp-folded [data-summary] {
+  display: none;
+}
+.bp-editor [data-settings] .srow__f {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  align-items: center;
+}
+
+.bp-editor .bp-helper-output .bp-actions > .btn {
+  flex: 1 1 auto;
+}
+.bp-editor [data-helper-presets] > b {
+  flex-basis: 100%;
+}
+.bp-editor [data-helper-presets] > button {
+  flex: 1 1 auto;
+}
+@media (max-width: 640px) {
+  .bp-editor > nav.bp-actions,
+  .bp-editor .bp-output-head,
+  .bp-editor .bp-helper-output .bp-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bp-editor .bp-output-head > b,
+  .bp-editor [data-fold],
+  .bp-editor [data-undo],
+  .bp-editor [data-helper-preview] {
+    grid-column: 1/-1;
+  }
+  .bp-editor .bp-actions .btn {
+    padding-inline: var(--sp-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .bp-editor .bp-output-head .btn {
+    height: 100%;
+  }
+}

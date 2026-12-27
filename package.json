@@ -1,0 +1,13 @@
+{
+  "name": "blockpro",
+  "private": true,
+  "scripts": {
+    "build": "dle build"
+  },
+  "devDependencies": {
+    "@prettier/plugin-php": "^0.26.0",
+    "dle-plugin-builder": "^0.1.1",
+    "playwright-core": "1.66.0",
+    "prettier": "^3.10.3"
+  }
+}

@@ -1,0 +1,189 @@
+/*
+ * MPG — дизайн-токены v1.1
+ * Канон для скилла mpg-design: значения живут здесь, извне ничего не подгружается.
+ * Живой просмотр: assets/styleguide.html. Нормы и обоснование: references/tokens.md.
+ *
+ * Источник значений — дизайн-код MPG_TooPack (docs/DESIGN.md, web/config-wizard.html,
+ * gui/themes/toopack.json), те же роли.
+ *
+ * Правила:
+ *   1. Новые цвета не заводятся — только роли из этого файла.
+ *   2. Тема переключается атрибутом data-theme="light|dark" (чистый HTML) или
+ *      data-mantine-color-scheme="light|dark" (Mantine ставит его сам).
+ *   3. Каждая пара «текст/фон» проверена по WCAG 2.2 (см. комментарий с ratio).
+ */
+
+/* ══ Светлая тема ══════════════════════════════════════════════════════ */
+.bp-editor {
+  color-scheme: light;
+
+  /* Поверхности */
+  --bp-bg: #F8F9FA;            /* фон окна и страницы */
+  --bp-panel: #FFFFFF;         /* панель, поле, меню, всплывающий слой */
+  --bp-panel2: #F1F3F5;        /* доп. поверхность: предпросмотр, дорожка сегментов, код */
+  --bp-panel3: #E9ECEF;        /* шапка списка, заливка нейтральной кнопки */
+  --bp-border: #E9ECEF;        /* разделитель, рамка панели */
+  --bp-border-input: #CED4DA;  /* декоративная рамка поля */
+  --bp-border-control: #7D858D;/* рамка поля, когда по ней нужно узнавать контрол: 3.74 */
+  --bp-overlay: rgba(20, 21, 23, 0.40);
+
+  /* Текст */
+  --bp-text: #141517;          /* основной: 18.27 на --bp-panel, 17.33 на --bp-bg */
+  --bp-muted-text: #5C636B;    /* читаемый вторичный (подсказки, метаданные): 6.08 */
+  --bp-muted: #868E96;         /* только декор: иконки, точки, разделительные глифы */
+  --bp-placeholder: #ADB5BD;
+
+  /* Акцент */
+  --bp-accent: #00A4BD;        /* фирменная бирюза, включённый тумблер, фокус */
+  --bp-accent-button: #007C90; /* заливка кнопки с белым текстом */
+  --bp-accent-hover: #006D80;
+  --bp-accent-active: #005E70;
+  --bp-accent-text: #006C7E;   /* ссылки и акцентный текст: 6.09 на --bp-panel */
+  --bp-accent-tint: rgba(0, 164, 189, 0.08);
+  --bp-accent-tint-strong: rgba(0, 164, 189, 0.14);
+  --bp-focus-ring: rgba(0, 164, 189, 0.25);
+  --bp-on-accent: #FFFFFF;     /* на кнопке: 4.90, hover: 6.00, active: 7.41 */
+
+  /* Статусы: маркер/иконка и текст различаются по контрасту */
+  --bp-ok: #2F9E44;
+  --bp-ok-text: #237032;       /* 6.11 на --bp-panel, 5.50 на --bp-panel2 */
+  --bp-ok-bg: #EBFBEE;
+  --bp-warn: #F76707;
+  --bp-warn-text: #B45309;     /* 5.02 на --bp-panel, 4.62 на --bp-warn-bg */
+  --bp-warn-bg: #FFF4E6;
+  --bp-err: #E03131;
+  --bp-err-text: #C92A2A;      /* 5.46 на --bp-panel, 4.51 на --bp-err-bg */
+  --bp-err-bg: #FFE3E3;
+  --bp-info: #00A4BD;
+  --bp-info-text: #006C7E;
+  --bp-info-bg: rgba(0, 164, 189, 0.08);
+
+  /* Подсветка JSON5 и кода (DESIGN.md §3.5) */
+  --bp-syn-key: #0550AE;
+  --bp-syn-string: #116329;
+  --bp-syn-number: #8250DF;
+  --bp-syn-bool: #CF222E;
+  --bp-syn-comment: #626C76;
+
+  /* Опасная кнопка (DESIGN.md §6): заливка одна в обеих темах, подпись белая */
+  --bp-danger-button: #B82525;
+
+  /* Совместимость с мастером */
+  --bp-msg-ok-bg: var(--bp-ok-bg);
+  --bp-msg-warn-bg: var(--bp-warn-bg);
+  --bp-msg-err-bg: var(--bp-err-bg);
+
+  /* Тумблер */
+  --bp-knob: #FFFFFF;
+  --bp-knob-on: #FFFFFF;
+
+  /* Курсоры и отключённое состояние */
+  --bp-cursor-clickable: pointer;
+  --bp-cursor-disabled: not-allowed;
+  --bp-btn-disabled-bg: #E9ECEF;
+  --bp-btn-disabled-text: #ADB5BD;
+
+  /* Тени */
+  --bp-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+  --bp-shadow-pop: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+  /* Шрифты */
+  --bp-sans: system-ui, 'Segoe UI', Roboto, sans-serif;          /* дословно из config-wizard.html */
+  --bp-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;  /* дословно из config-wizard.html */
+
+  /* Роли начертаний */
+  --bp-fw-regular: 400;
+  --bp-fw-medium: 500;
+  --bp-fw-semibold: 600;
+
+  /* Кегли (веб). Desktop-колонка — в docs/DESIGN.md */
+  --bp-fs-page: 20px;
+  --bp-fs-title: 17px;
+  --bp-fs-h3: 15px;
+  --bp-fs-body: 14px;
+  --bp-fs-label: 13.5px;
+  --bp-fs-control: 13.5px;
+  --bp-fs-hint: 12.5px;
+  --bp-fs-micro: 11.5px;
+  --bp-fs-code: 13px;
+
+  /* Ритм: шаг 4 px, допускается 2 px для волосяных зазоров */
+  --bp-gap-hair: 2px;
+  --bp-gap-xs: 4px;
+  --bp-gap-sm: 8px;
+  --bp-gap-md: 12px;
+  --bp-gap-lg: 16px;
+  --bp-gap-xl: 20px;
+  --bp-gap-2xl: 24px;
+  --bp-gap-3xl: 32px;
+
+  /* Радиусы */
+  --bp-radius-inner: 2px;      /* вложенный сегмент внутри дорожки */
+  --bp-radius: 4px;            /* панель, поле, кнопка, бейдж, сообщение */
+  --bp-radius-lg: 8px;         /* всплывающий слой: диалог, попап, уведомление */
+  --bp-radius-full: 999px;     /* тумблер, точка статуса, пилюля */
+
+  /* Движение */
+  --bp-dur-fast: 100ms;        /* цвет, рамка, фон */
+  --bp-dur-base: 150ms;        /* трансформация, шеврон, тумблер */
+  --bp-ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+/* ══ Тёмная тема ══════════════════════════════════════════════════════ */
+.bp-editor[data-theme='dark'],
+.bp-editor[data-mantine-color-scheme='dark'] {
+  color-scheme: dark;
+
+  --bp-bg: #141517;
+  --bp-panel: #1A1B1E;
+  --bp-panel2: #25262B;
+  --bp-panel3: #2C2E33;
+  --bp-border: #25262B;
+  --bp-border-input: #373A40;
+  --bp-border-control: #6C737D; /* 3.60 на --bp-panel */
+  --bp-overlay: rgba(0, 0, 0, 0.55);
+
+  --bp-text: #C1C2C5;          /* 9.67 на --bp-panel, 10.26 на --bp-bg */
+  --bp-muted-text: #9B9DA1;    /* 6.34 на --bp-panel, 5.56 на --bp-panel2 */
+  --bp-muted: #909296;
+  --bp-placeholder: #5C5F66;
+
+  --bp-accent: #00A4BD;
+  --bp-accent-button: var(--bp-accent);
+  --bp-accent-hover: #22B8CF;
+  --bp-accent-active: #109AB0;
+  --bp-accent-text: #22B8CF;   /* 7.68 на --bp-bg */
+  --bp-accent-tint: rgba(0, 164, 189, 0.12);
+  --bp-accent-tint-strong: rgba(0, 164, 189, 0.20);
+  --bp-focus-ring: rgba(0, 164, 189, 0.35);
+  --bp-on-accent: #141517;     /* на кнопке: 6.13, hover: 7.68, active: 5.46 */
+
+  /* В тёмной теме пастельные статусы читаемы и как текст, и как маркер */
+  --bp-ok: #69DB7C;
+  --bp-ok-text: #69DB7C;       /* 8.46 на своей подложке, 10.46 на --bp-bg */
+  --bp-ok-bg: rgba(105, 219, 124, 0.08);
+  --bp-warn: #FCC419;
+  --bp-warn-text: #FCC419;     /* 9.04 на своей подложке */
+  --bp-warn-bg: rgba(252, 196, 25, 0.08);
+  --bp-err: #FF6B6B;
+  --bp-err-text: #FF6B6B;      /* 5.61 на своей подложке */
+  --bp-err-bg: rgba(255, 107, 107, 0.08);
+  --bp-info: #00A4BD;
+  --bp-info-text: #22B8CF;
+  --bp-info-bg: rgba(0, 164, 189, 0.12);
+
+  --bp-syn-key: #79C0FF;
+  --bp-syn-string: #7EE787;
+  --bp-syn-number: #D2A8FF;
+  --bp-syn-bool: #FF7B72;
+  --bp-syn-comment: #8B98A5;
+
+  --bp-knob: #909296;
+  --bp-knob-on: #FFFFFF;
+
+  --bp-btn-disabled-bg: #2C2E33;
+  --bp-btn-disabled-text: #5C5F66;
+
+  --bp-shadow: 0 1px 3px rgba(0, 0, 0, 0.40);
+  --bp-shadow-pop: 0 6px 18px rgba(0, 0, 0, 0.55);
+}
